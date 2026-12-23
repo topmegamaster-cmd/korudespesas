@@ -4,14 +4,20 @@ import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
-import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.Button
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.unit.dp
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
@@ -29,13 +35,33 @@ fun App() {
     val nav = rememberNavController()
     Scaffold { margem ->
         NavHost(nav, startDestination = "Inicio", modifier = Modifier.padding(margem)) {
-            composable("Inicio") { TelaVazia("Início") }
-            composable("NovaDespesa") { TelaVazia("Nova Despesa") }
-            composable("Configuracoes") { TelaVazia("Configurações") }
+            composable("Inicio") {
+                Tela("Início") {
+                    Button(onClick = { nav.navigate("NovaDespesa") { launchSingleTop = true } }) {
+                        Text("Nova Despesa")
+                    }
+                    OutlinedButton(onClick = { nav.navigate("Configuracoes") { launchSingleTop = true } }) {
+                        Text("Configurações")
+                    }
+                }
+            }
+            composable("NovaDespesa") { TelaSecundaria("Nova Despesa") { nav.popBackStack("Inicio", false) } }
+            composable("Configuracoes") { TelaSecundaria("Configurações") { nav.popBackStack("Inicio", false) } }
         }
     }
 }
 
 @Composable
-private fun TelaVazia(titulo: String) =
-    Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) { Text(titulo) }
+private fun TelaSecundaria(titulo: String, voltar: () -> Unit) =
+    Tela(titulo) { TextButton(onClick = voltar) { Text("Voltar") } }
+
+@Composable
+private fun Tela(titulo: String, acoes: @Composable () -> Unit) =
+    Column(
+        Modifier.fillMaxSize(),
+        verticalArrangement = Arrangement.spacedBy(12.dp, Alignment.CenterVertically),
+        horizontalAlignment = Alignment.CenterHorizontally
+    ) {
+        Text(titulo, style = MaterialTheme.typography.headlineMedium)
+        acoes()
+    }
