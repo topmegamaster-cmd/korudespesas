@@ -1,3 +1,68 @@
-# korudespesas
+# Koru Despesas
 
-App Koru Despesas (Kotlin + Jetpack Compose), por Koru Studios.
+App Android para controlar as despesas do mês, por **Koru Studios**.
+
+## Situação atual (23/12/2026)
+
+| Onde | O que tem |
+|---|---|
+| `main` | Estrutura base: tema, `MainActivity` e 3 destinos vazios (API 35) |
+| `atualiza-api36-navegacao` | API 36 e botões de navegação entre as 3 telas. Compila no GitHub; falta testar no celular |
+
+Nenhuma função de despesas foi implementada ainda.
+
+## Tecnologia
+
+- Kotlin, Jetpack Compose (Material 3) e Navigation Compose
+- `minSdk` 26, pacote `com.korustudios.despesas`
+- Cores: roxo `#8B5CF6`, rosa `#EC4899`, laranja `#F97316`, fundo `#FFF7ED`
+- Compilação verificada pelo GitHub Actions (`.github/workflows/build.yml`). Ela não gera APK
+
+## Regras de trabalho
+
+1. Não apagar nem alterar o que já funciona sem pedido.
+2. Uma tela ou etapa por vez: compilar, testar no celular e só então seguir.
+3. Não gerar APK nem AAB antes de ser pedido.
+4. Entregar código só com a compilação sem erros.
+5. Não usar fotos, mockups ou imagens da internet.
+6. Tudo em português.
+7. Nunca inventar ID do AdMob: usar `PLACEHOLDER_ADMOB`.
+
+## Roteiro
+
+- [x] 1. Criar o projeto (estrutura base)
+- [ ] 2. Início: Renda, Total, Sobrou, barra do mês, últimas despesas (dados falsos) e botão Nova Despesa
+- [ ] 3. Nova Despesa: valor com teclado numérico próprio
+- [ ] 4. Categorias em grade de 3 colunas: Aluguel, Luz, Água, Telefone, Internet, Gás, Mercado, Transporte, Saúde, Lazer, Roupas, Pet, Escola, Lanche, Outros
+- [ ] 5. Pagamento (Cartão, Dinheiro, Pix), vencimento (Hoje, Amanhã, Dia 10, Dia 20) e Salvar
+- [ ] 6. Ler QR da conta (simulado)
+- [ ] 7. PDF do mês: prévia grátis na tela
+- [ ] 8. PDF: salvar, imprimir e compartilhar, cada um liberado por 1 vídeo por dia
+- [ ] 9. Meta de economia: projeção de 3, 6, 12 e 24 meses, sem juros, liberada por vídeo
+- [ ] 10. Configurações: renda mensal, remover anúncios ("Em breve"), privacidade, excluir dados, sobre
+- [ ] 11. Banner no Início e anúncio de tela cheia (no máximo 1 a cada 4 retornos após salvar)
+- [ ] 12. Revisão final e APK
+
+## Melhorias sugeridas (ainda não decididas)
+
+**Antes do passo 5**
+- **Gravar os dados no aparelho** (por exemplo, com Room). O roteiro soma e apaga dados salvos, mas não tem um passo para gravá-los.
+- **Guardar dinheiro em centavos** (número inteiro), para evitar erros de arredondamento.
+- **Campo de descrição:** o PDF tem essa coluna, mas nenhuma tela a preenche.
+- **Outra data de vencimento:** o passo 6 usa "Dia 15", que não está entre os botões do passo 5.
+
+**Uso no dia a dia**
+- Editar e excluir despesas.
+- Marcar como paga ou pendente.
+- Trocar de mês e ver o histórico.
+- Botões no Início para PDF do Mês, Meta de Economia e Configurações.
+- Pedir confirmação em "Excluir meus dados".
+
+**Anúncios e publicação**
+- Durante o desenvolvimento, usar os IDs de teste oficiais do Google. Com o SDK do AdMob, um ID de app inválido faz o app fechar ao abrir.
+- Definir o que acontece se o vídeo não carregar.
+- Incluir política de privacidade e pedido de consentimento para anúncios.
+- A Play Store exige AAB para publicar app novo; o APK do passo 12 serve para teste.
+
+**QR Code**
+- A leitura real é mais difícil que a simulada: o QR da nota fiscal em geral leva a uma página e pode não trazer o valor, e muitos boletos usam código de barras.
