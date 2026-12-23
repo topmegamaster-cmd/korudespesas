@@ -4,10 +4,7 @@ App Android para controlar as despesas do mês, por **Koru Studios**.
 
 ## Situação atual (23/12/2026)
 
-| Onde | O que tem |
-|---|---|
-| `main` | Estrutura base: tema, `MainActivity` e 3 destinos vazios (API 35) |
-| `atualiza-api36-navegacao` | API 36 e botões de navegação entre as 3 telas. Compila no GitHub; falta testar no celular |
+A `main` tem a estrutura base com API 36, tema e navegação entre as 3 telas (botões provisórios).
 
 Nenhuma função de despesas foi implementada ainda.
 
