@@ -35,6 +35,7 @@ private val teclas = listOf(
 @Composable
 fun TelaNovaDespesa(aoVoltar: () -> Unit) {
     var digitado by rememberSaveable { mutableStateOf("") }
+    var categoria by rememberSaveable { mutableStateOf("") }
 
     Column(
         Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp),
@@ -60,5 +61,6 @@ fun TelaNovaDespesa(aoVoltar: () -> Unit) {
                 }
             }
         }
+        GradeCategorias(categoria) { categoria = it }
     }
 }
