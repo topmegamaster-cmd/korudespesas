@@ -15,34 +15,24 @@ import androidx.compose.material3.Card
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import java.text.NumberFormat
-import java.util.Locale
 import kotlin.math.roundToInt
 
-private data class Despesa(val nome: String, val centavos: Long)
-
-// Dados de exemplo, até existir o cadastro de despesas.
-private const val RENDA_EXEMPLO = 300_000L
-private val despesasExemplo = listOf(
-    Despesa("Aluguel", 85_000),
-    Despesa("Luz", 18_990),
-    Despesa("Mercado", 62_000)
-)
-
-private fun reais(centavos: Long): String =
-    NumberFormat.getCurrencyInstance(Locale.forLanguageTag("pt-BR")).format(centavos / 100.0)
-
 @Composable
-fun TelaInicio(aoCriarDespesa: () -> Unit, aoAbrirConfiguracoes: () -> Unit) {
-    val total = despesasExemplo.sumOf { it.centavos }
+fun TelaInicio(aoCriarDespesa: () -> Unit, aoAbrirConfiguracoes: () -> Unit, aoAbrirPdf: () -> Unit) {
+    val contexto = LocalContext.current
+    val despesas = remember { despesasDoMes(contexto).asReversed() }
+    val total = despesas.sumOf { it.centavos }
     val usado = total.toFloat() / RENDA_EXEMPLO
 
     Column(Modifier.fillMaxSize().padding(horizontal = 16.dp)) {
@@ -80,17 +70,18 @@ fun TelaInicio(aoCriarDespesa: () -> Unit, aoAbrirConfiguracoes: () -> Unit) {
                 }
             }
             item { Text("Últimas despesas", style = MaterialTheme.typography.titleMedium) }
-            items(despesasExemplo) { despesa ->
+            items(despesas) { despesa ->
                 Column {
                     Row(Modifier.fillMaxWidth().padding(vertical = 8.dp)) {
-                        Text(despesa.nome, Modifier.weight(1f))
-                        Text(reais(despesa.centavos), fontWeight = FontWeight.SemiBold)
+                        Text(despesa.descricao, Modifier.weight(1f))
+                        Text(reaisDe(despesa.centavos), fontWeight = FontWeight.SemiBold)
                     }
                     HorizontalDivider()
                 }
             }
         }
         Spacer(Modifier.height(12.dp))
+        OutlinedButton(onClick = aoAbrirPdf, modifier = Modifier.fillMaxWidth()) { Text("📄 PDF do Mês") }
         Button(
             onClick = aoCriarDespesa,
             modifier = Modifier.fillMaxWidth().height(56.dp)
@@ -105,7 +96,7 @@ private fun Resumo(titulo: String, centavos: Long, cor: Color) =
         Column(Modifier.padding(16.dp)) {
             Text(titulo, style = MaterialTheme.typography.labelLarge)
             Text(
-                reais(centavos),
+                reaisDe(centavos),
                 style = MaterialTheme.typography.headlineSmall,
                 fontWeight = FontWeight.Bold,
                 color = cor

@@ -4,16 +4,16 @@ App Android para controlar as despesas do mês, por **Koru Studios**.
 
 ## Situação atual (23/12/2026)
 
-A `main` tem a estrutura base com API 36, tema e navegação entre as 3 telas. A tela Início está pronta, com dados de exemplo. Em Nova Despesa já dá para digitar o valor e escolher a categoria.
+A `main` tem a estrutura base com API 36, tema e navegação entre as 3 telas. A tela Início está pronta, com dados de exemplo. Passos 1 a 8 prontos: cadastro de despesas gravado no aparelho, QR simulado, PDF do mês e vídeo premiado simulado.
 
-Ainda não é possível cadastrar despesas.
+Os anúncios ainda são simulados, e a renda e as três primeiras despesas são de exemplo.
 
 ## Tecnologia
 
 - Kotlin, Jetpack Compose (Material 3) e Navigation Compose
 - `minSdk` 26, pacote `com.korustudios.despesas`
 - Cores: roxo `#8B5CF6`, rosa `#EC4899`, laranja `#F97316`, fundo `#FFF7ED`
-- Compilação verificada pelo GitHub Actions (`.github/workflows/build.yml`). Ela não gera APK
+- Compilação verificada pelo GitHub Actions (`.github/workflows/build.yml`). Ela também gera um APK de teste
 
 ## Regras de trabalho
 
@@ -31,10 +31,10 @@ Ainda não é possível cadastrar despesas.
 - [x] 2. Início: Renda, Total, Sobrou, barra do mês, últimas despesas (dados falsos) e botão Nova Despesa
 - [x] 3. Nova Despesa: valor com teclado numérico próprio
 - [x] 4. Categorias em grade de 3 colunas: Aluguel, Luz, Água, Telefone, Internet, Gás, Mercado, Transporte, Saúde, Lazer, Roupas, Pet, Escola, Lanche, Outros
-- [ ] 5. Pagamento (Cartão, Dinheiro, Pix), vencimento (Hoje, Amanhã, Dia 10, Dia 20) e Salvar
-- [ ] 6. Ler QR da conta (simulado)
-- [ ] 7. PDF do mês: prévia grátis na tela
-- [ ] 8. PDF: salvar, imprimir e compartilhar, cada um liberado por 1 vídeo por dia
+- [x] 5. Pagamento (Cartão, Dinheiro, Pix), vencimento (Hoje, Amanhã, Dia 10, Dia 20) e Salvar
+- [x] 6. Ler QR da conta (simulado)
+- [x] 7. PDF do mês: prévia grátis na tela
+- [x] 8. PDF: salvar, imprimir e compartilhar, cada um liberado por 1 vídeo por dia
 - [ ] 9. Meta de economia: projeção de 3, 6, 12 e 24 meses, sem juros, liberada por vídeo
 - [ ] 10. Configurações: renda mensal, remover anúncios ("Em breve"), privacidade, excluir dados, sobre
 - [ ] 11. Banner no Início e anúncio de tela cheia (no máximo 1 a cada 4 retornos após salvar)

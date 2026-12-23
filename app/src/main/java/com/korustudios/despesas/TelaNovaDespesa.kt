@@ -1,5 +1,12 @@
 package com.korustudios.despesas
 
+import java.time.LocalDate
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.runtime.remember
+import androidx.compose.material3.FilterChip
+import androidx.compose.material3.Button
+import androidx.compose.foundation.horizontalScroll
+import android.widget.Toast
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -34,8 +41,30 @@ private val teclas = listOf(
 
 @Composable
 fun TelaNovaDespesa(aoVoltar: () -> Unit) {
+    val contexto = LocalContext.current
     var digitado by rememberSaveable { mutableStateOf("") }
     var categoria by rememberSaveable { mutableStateOf("") }
+    var pagamento by rememberSaveable { mutableStateOf("") }
+    var vencimento by rememberSaveable { mutableStateOf("") }
+    var lida by rememberSaveable { mutableStateOf("") }
+    var categoriaLida by rememberSaveable { mutableStateOf("") }
+    var lendo by rememberSaveable { mutableStateOf(false) }
+    var salvo by remember { mutableStateOf(false) }
+
+    if (lendo) {
+        LeitorQrSimulado(
+            aoLer = {
+                digitado = it.valor
+                categoria = it.categoria
+                vencimento = it.vencimento
+                lida = it.descricao
+                categoriaLida = it.categoria
+                lendo = false
+            },
+            aoFechar = { lendo = false }
+        )
+        return
+    }
 
     Column(
         Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp),
@@ -44,6 +73,13 @@ fun TelaNovaDespesa(aoVoltar: () -> Unit) {
     ) {
         TextButton(onClick = aoVoltar, modifier = Modifier.align(Alignment.Start)) { Text("Voltar") }
         Text("Nova Despesa", style = MaterialTheme.typography.titleLarge)
+        Button(onClick = { lendo = true }, modifier = Modifier.fillMaxWidth().height(56.dp)) {
+            Text("📷 LER QR DA CONTA", style = MaterialTheme.typography.titleMedium)
+        }
+        Text(
+            "Aponte para o QR da nota ou boleto - preenche sozinho",
+            style = MaterialTheme.typography.bodySmall
+        )
         Text(
             reaisDe(paraCentavos(digitado)),
             style = MaterialTheme.typography.displayMedium,
@@ -62,5 +98,63 @@ fun TelaNovaDespesa(aoVoltar: () -> Unit) {
             }
         }
         GradeCategorias(categoria) { categoria = it }
+        Opcoes("Pagamento", listOf("Cartão" to "💳 Cartão", "Dinheiro" to "💵 Dinheiro", "Pix" to "⚡ Pix"), pagamento) {
+            pagamento = it
+        }
+        val datas = listOf("Hoje", "Amanhã", "Dia 10", "Dia 20")
+        // Mostra também a data preenchida pelo QR, como "Dia 15".
+        val visiveis = if (vencimento.isEmpty() || vencimento in datas) datas else datas + vencimento
+        Opcoes("Vencimento", visiveis.map { it to it }, vencimento) { vencimento = it }
+        Button(
+            enabled = !salvo,
+            modifier = Modifier.fillMaxWidth().height(56.dp),
+            onClick = {
+                val centavos = paraCentavos(digitado)
+                val falta = when {
+                    centavos == 0L -> "Digite o valor"
+                    categoria.isEmpty() -> "Escolha a categoria"
+                    pagamento.isEmpty() -> "Escolha o pagamento"
+                    vencimento.isEmpty() -> "Escolha o vencimento"
+                    else -> null
+                }
+                if (falta != null) {
+                    Toast.makeText(contexto, falta, Toast.LENGTH_SHORT).show()
+                } else {
+                    salvo = true
+                    val hoje = LocalDate.now()
+                    val descricao = if (categoria == categoriaLida) lida else categoria
+                    salvarDespesa(
+                        contexto,
+                        Despesa(descricao, categoria, centavos, pagamento, dataDeVencimento(vencimento, hoje), hoje)
+                    )
+                    Toast.makeText(contexto, "Despesa salva!", Toast.LENGTH_SHORT).show()
+                    aoVoltar()
+                }
+            }
+        ) { Text("Salvar Despesa ✓", style = MaterialTheme.typography.titleMedium) }
+    }
+}
+
+@Composable
+private fun Opcoes(
+    titulo: String,
+    opcoes: List<Pair<String, String>>,
+    selecionada: String,
+    aoSelecionar: (String) -> Unit
+) {
+    Column(Modifier.fillMaxWidth()) {
+        Text(titulo, style = MaterialTheme.typography.titleMedium)
+        Row(
+            Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
+            horizontalArrangement = Arrangement.spacedBy(8.dp)
+        ) {
+            opcoes.forEach { (valor, rotulo) ->
+                FilterChip(
+                    selected = valor == selecionada,
+                    onClick = { aoSelecionar(valor) },
+                    label = { Text(rotulo) }
+                )
+            }
+        }
     }
 }
