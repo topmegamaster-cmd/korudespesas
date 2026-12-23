@@ -133,7 +133,7 @@ private fun LinhaTabela(a: String, b: String, c: String, d: String, titulo: Bool
 }
 
 @Composable
-private fun VideoSimulado(aoLiberar: () -> Unit, aoCancelar: () -> Unit) {
+fun VideoSimulado(aoLiberar: () -> Unit, aoCancelar: () -> Unit) {
     var progresso by remember { mutableFloatStateOf(0f) }
     LaunchedEffect(Unit) {
         repeat(50) {

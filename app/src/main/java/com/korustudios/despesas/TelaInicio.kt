@@ -29,7 +29,7 @@ import androidx.compose.ui.unit.dp
 import kotlin.math.roundToInt
 
 @Composable
-fun TelaInicio(aoCriarDespesa: () -> Unit, aoAbrirConfiguracoes: () -> Unit, aoAbrirPdf: () -> Unit) {
+fun TelaInicio(aoCriarDespesa: () -> Unit, aoAbrirConfiguracoes: () -> Unit, aoAbrirPdf: () -> Unit, aoAbrirMeta: () -> Unit) {
     val contexto = LocalContext.current
     val despesas = remember { despesasDoMes(contexto).asReversed() }
     val total = despesas.sumOf { it.centavos }
@@ -81,7 +81,10 @@ fun TelaInicio(aoCriarDespesa: () -> Unit, aoAbrirConfiguracoes: () -> Unit, aoA
             }
         }
         Spacer(Modifier.height(12.dp))
-        OutlinedButton(onClick = aoAbrirPdf, modifier = Modifier.fillMaxWidth()) { Text("📄 PDF do Mês") }
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            OutlinedButton(onClick = aoAbrirPdf, modifier = Modifier.weight(1f)) { Text("📄 PDF do Mês") }
+            OutlinedButton(onClick = aoAbrirMeta, modifier = Modifier.weight(1f)) { Text("🎯 Meta") }
+        }
         Button(
             onClick = aoCriarDespesa,
             modifier = Modifier.fillMaxWidth().height(56.dp)

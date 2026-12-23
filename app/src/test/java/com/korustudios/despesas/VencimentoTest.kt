@@ -12,5 +12,12 @@ class VencimentoTest {
         assertEquals(LocalDate.of(2027, 1, 1), dataDeVencimento("Amanhã", hoje))
     }
 
-    @Test fun diaFixo() = assertEquals(LocalDate.of(2026, 12, 15), dataDeVencimento("Dia 15", hoje))
+    @Test fun diaQueJaPassouVaiParaOMesSeguinte() =
+        assertEquals(LocalDate.of(2027, 1, 15), dataDeVencimento("Dia 15", hoje))
+
+    @Test fun diaDeHojeOuFuturoFicaNoMes() {
+        val dia10 = LocalDate.of(2026, 12, 10)
+        assertEquals(dia10, dataDeVencimento("Dia 10", dia10))
+        assertEquals(LocalDate.of(2026, 12, 20), dataDeVencimento("Dia 20", dia10))
+    }
 }

@@ -18,11 +18,15 @@ data class Despesa(
 // Renda de exemplo até a tela de Configurações (passo 10).
 const val RENDA_EXEMPLO = 300_000L
 
-/** "Hoje", "Amanhã" ou "Dia N" (do mês atual). */
+/** "Hoje", "Amanhã" ou "Dia N". Se o dia N já passou, vale o do mês seguinte. */
 fun dataDeVencimento(opcao: String, hoje: LocalDate): LocalDate = when (opcao) {
     "Hoje" -> hoje
     "Amanhã" -> hoje.plusDays(1)
-    else -> hoje.withDayOfMonth(opcao.removePrefix("Dia ").toInt())
+    else -> {
+        val dia = opcao.removePrefix("Dia ").toInt()
+        val mes = if (dia < hoje.dayOfMonth) hoje.plusMonths(1) else hoje
+        mes.withDayOfMonth(dia)
+    }
 }
 
 private fun preferencias(contexto: Context) =

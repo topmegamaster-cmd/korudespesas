@@ -1,5 +1,7 @@
 package com.korustudios.despesas
 
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.withFrameNanos
 import java.time.LocalDate
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.runtime.remember
@@ -50,6 +52,17 @@ fun TelaNovaDespesa(aoVoltar: () -> Unit) {
     var categoriaLida by rememberSaveable { mutableStateOf("") }
     var lendo by rememberSaveable { mutableStateOf(false) }
     var salvo by remember { mutableStateOf(false) }
+    val rolagem = rememberScrollState()
+    var irAoFim by rememberSaveable { mutableStateOf(false) }
+
+    // Depois de ler o QR, mostra o pagamento e o botão Salvar.
+    LaunchedEffect(lendo, irAoFim) {
+        if (!lendo && irAoFim) {
+            withFrameNanos { }
+            rolagem.animateScrollTo(rolagem.maxValue)
+            irAoFim = false
+        }
+    }
 
     if (lendo) {
         LeitorQrSimulado(
@@ -60,6 +73,7 @@ fun TelaNovaDespesa(aoVoltar: () -> Unit) {
                 lida = it.descricao
                 categoriaLida = it.categoria
                 lendo = false
+                irAoFim = true
             },
             aoFechar = { lendo = false }
         )
@@ -67,7 +81,7 @@ fun TelaNovaDespesa(aoVoltar: () -> Unit) {
     }
 
     Column(
-        Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp),
+        Modifier.fillMaxSize().verticalScroll(rolagem).padding(16.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {

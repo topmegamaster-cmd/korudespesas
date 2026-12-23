@@ -37,11 +37,13 @@ fun App() {
                 TelaInicio(
                     aoCriarDespesa = { nav.navigate("NovaDespesa") { launchSingleTop = true } },
                     aoAbrirConfiguracoes = { nav.navigate("Configuracoes") { launchSingleTop = true } },
-                    aoAbrirPdf = { nav.navigate("PdfDoMes") { launchSingleTop = true } }
+                    aoAbrirPdf = { nav.navigate("PdfDoMes") { launchSingleTop = true } },
+                    aoAbrirMeta = { nav.navigate("Meta") { launchSingleTop = true } }
                 )
             }
             composable("NovaDespesa") { TelaNovaDespesa { nav.popBackStack("Inicio", false) } }
             composable("PdfDoMes") { TelaPdf { nav.popBackStack("Inicio", false) } }
+            composable("Meta") { TelaMeta { nav.popBackStack("Inicio", false) } }
             composable("Configuracoes") { TelaSecundaria("Configurações") { nav.popBackStack("Inicio", false) } }
         }
     }
