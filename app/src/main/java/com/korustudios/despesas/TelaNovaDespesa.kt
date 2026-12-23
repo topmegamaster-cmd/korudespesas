@@ -1,5 +1,14 @@
 package com.korustudios.despesas
 
+import java.time.format.DateTimeFormatter
+import java.time.ZoneOffset
+import java.time.Instant
+import androidx.compose.material3.rememberDatePickerState
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.DatePickerDialog
+import androidx.compose.material3.DatePicker
+import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.withFrameNanos
 import java.time.LocalDate
@@ -7,7 +16,6 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.runtime.remember
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Button
-import androidx.compose.foundation.horizontalScroll
 import android.widget.Toast
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -52,6 +60,7 @@ fun TelaNovaDespesa(aoVoltar: () -> Unit) {
     var categoriaLida by rememberSaveable { mutableStateOf("") }
     var lendo by rememberSaveable { mutableStateOf(false) }
     var salvo by remember { mutableStateOf(false) }
+    var abrirCalendario by rememberSaveable { mutableStateOf(false) }
     val rolagem = rememberScrollState()
     var irAoFim by rememberSaveable { mutableStateOf(false) }
 
@@ -115,10 +124,21 @@ fun TelaNovaDespesa(aoVoltar: () -> Unit) {
         Opcoes("Pagamento", listOf("Cartão" to "💳 Cartão", "Dinheiro" to "💵 Dinheiro", "Pix" to "⚡ Pix"), pagamento) {
             pagamento = it
         }
-        val datas = listOf("Hoje", "Amanhã", "Dia 10", "Dia 20")
+        val atalhos = listOf("Hoje", "Amanhã", "Dia 10", "Dia 20")
+        // Data escolhida no calendário, guardada como "AAAA-MM-DD".
+        val escolhida = vencimento.takeIf { "-" in it }?.let { LocalDate.parse(it) }
         // Mostra também a data preenchida pelo QR, como "Dia 15".
-        val visiveis = if (vencimento.isEmpty() || vencimento in datas) datas else datas + vencimento
-        Opcoes("Vencimento", visiveis.map { it to it }, vencimento) { vencimento = it }
+        val visiveis =
+            if (vencimento.isEmpty() || vencimento in atalhos || escolhida != null) atalhos
+            else atalhos + vencimento
+        val outro = if (escolhida != null) vencimento else "Outro"
+        val rotuloOutro = escolhida?.let {
+            val formato = if (it.year == LocalDate.now().year) "dd/MM" else "dd/MM/yy"
+            "📅 " + it.format(DateTimeFormatter.ofPattern(formato))
+        } ?: "📅 Outro dia"
+        Opcoes("Vencimento", visiveis.map { it to it } + (outro to rotuloOutro), vencimento) {
+            if (it == outro) abrirCalendario = true else vencimento = it
+        }
         Button(
             enabled = !salvo,
             modifier = Modifier.fillMaxWidth().height(56.dp),
@@ -147,8 +167,40 @@ fun TelaNovaDespesa(aoVoltar: () -> Unit) {
             }
         ) { Text("Salvar Despesa ✓", style = MaterialTheme.typography.titleMedium) }
     }
+
+    if (abrirCalendario) {
+        Calendario(
+            aoEscolher = {
+                vencimento = it.toString()
+                abrirCalendario = false
+            },
+            aoFechar = { abrirCalendario = false }
+        )
+    }
 }
 
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun Calendario(aoEscolher: (LocalDate) -> Unit, aoFechar: () -> Unit) {
+    val estado = rememberDatePickerState()
+    DatePickerDialog(
+        onDismissRequest = aoFechar,
+        confirmButton = {
+            TextButton(
+                enabled = estado.selectedDateMillis != null,
+                onClick = {
+                    // O calendário devolve a meia-noite em UTC.
+                    estado.selectedDateMillis?.let {
+                        aoEscolher(Instant.ofEpochMilli(it).atZone(ZoneOffset.UTC).toLocalDate())
+                    }
+                }
+            ) { Text("OK") }
+        },
+        dismissButton = { TextButton(onClick = aoFechar) { Text("Cancelar") } }
+    ) { DatePicker(state = estado) }
+}
+
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun Opcoes(
     titulo: String,
@@ -158,10 +210,7 @@ private fun Opcoes(
 ) {
     Column(Modifier.fillMaxWidth()) {
         Text(titulo, style = MaterialTheme.typography.titleMedium)
-        Row(
-            Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
-            horizontalArrangement = Arrangement.spacedBy(8.dp)
-        ) {
+        FlowRow(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             opcoes.forEach { (valor, rotulo) ->
                 FilterChip(
                     selected = valor == selecionada,

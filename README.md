@@ -31,7 +31,7 @@ Os anúncios ainda são simulados, e as três primeiras despesas e a renda inici
 - [x] 2. Início: Renda, Total, Sobrou, barra do mês, últimas despesas (dados falsos) e botão Nova Despesa
 - [x] 3. Nova Despesa: valor com teclado numérico próprio
 - [x] 4. Categorias em grade de 3 colunas: Aluguel, Luz, Água, Telefone, Internet, Gás, Mercado, Transporte, Saúde, Lazer, Roupas, Pet, Escola, Lanche, Outros
-- [x] 5. Pagamento (Cartão, Dinheiro, Pix), vencimento (Hoje, Amanhã, Dia 10, Dia 20) e Salvar
+- [x] 5. Pagamento (Cartão, Dinheiro, Pix), vencimento (Hoje, Amanhã, Dia 10, Dia 20 ou outro dia no calendário) e Salvar
 - [x] 6. Ler QR da conta (simulado)
 - [x] 7. PDF do mês: prévia grátis na tela
 - [x] 8. PDF: salvar, imprimir e compartilhar, cada um liberado por 1 vídeo por dia
@@ -46,7 +46,6 @@ Os anúncios ainda são simulados, e as três primeiras despesas e a renda inici
 - **Gravar os dados no aparelho** (por exemplo, com Room). O roteiro soma e apaga dados salvos, mas não tem um passo para gravá-los.
 - **Guardar dinheiro em centavos** (número inteiro), para evitar erros de arredondamento.
 - **Campo de descrição:** o PDF tem essa coluna, mas nenhuma tela a preenche.
-- **Outra data de vencimento:** o passo 6 usa "Dia 15", que não está entre os botões do passo 5.
 
 **Uso no dia a dia**
 - Editar e excluir despesas.
