@@ -4,9 +4,9 @@ App Android para controlar as despesas do mês, por **Koru Studios**.
 
 ## Situação atual (23/12/2026)
 
-A `main` tem a estrutura base com API 36, tema e navegação entre as 3 telas (botões provisórios).
+A `main` tem a estrutura base com API 36, tema e navegação entre as 3 telas. A tela Início está pronta, com dados de exemplo.
 
-Nenhuma função de despesas foi implementada ainda.
+Ainda não é possível cadastrar despesas.
 
 ## Tecnologia
 
@@ -28,7 +28,7 @@ Nenhuma função de despesas foi implementada ainda.
 ## Roteiro
 
 - [x] 1. Criar o projeto (estrutura base)
-- [ ] 2. Início: Renda, Total, Sobrou, barra do mês, últimas despesas (dados falsos) e botão Nova Despesa
+- [x] 2. Início: Renda, Total, Sobrou, barra do mês, últimas despesas (dados falsos) e botão Nova Despesa
 - [ ] 3. Nova Despesa: valor com teclado numérico próprio
 - [ ] 4. Categorias em grade de 3 colunas: Aluguel, Luz, Água, Telefone, Internet, Gás, Mercado, Transporte, Saúde, Lazer, Roupas, Pet, Escola, Lanche, Outros
 - [ ] 5. Pagamento (Cartão, Dinheiro, Pix), vencimento (Hoje, Amanhã, Dia 10, Dia 20) e Salvar

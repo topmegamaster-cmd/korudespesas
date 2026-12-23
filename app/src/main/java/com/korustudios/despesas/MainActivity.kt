@@ -8,9 +8,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.Button
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -36,14 +34,10 @@ fun App() {
     Scaffold { margem ->
         NavHost(nav, startDestination = "Inicio", modifier = Modifier.padding(margem)) {
             composable("Inicio") {
-                Tela("Início") {
-                    Button(onClick = { nav.navigate("NovaDespesa") { launchSingleTop = true } }) {
-                        Text("Nova Despesa")
-                    }
-                    OutlinedButton(onClick = { nav.navigate("Configuracoes") { launchSingleTop = true } }) {
-                        Text("Configurações")
-                    }
-                }
+                TelaInicio(
+                    aoCriarDespesa = { nav.navigate("NovaDespesa") { launchSingleTop = true } },
+                    aoAbrirConfiguracoes = { nav.navigate("Configuracoes") { launchSingleTop = true } }
+                )
             }
             composable("NovaDespesa") { TelaSecundaria("Nova Despesa") { nav.popBackStack("Inicio", false) } }
             composable("Configuracoes") { TelaSecundaria("Configurações") { nav.popBackStack("Inicio", false) } }
