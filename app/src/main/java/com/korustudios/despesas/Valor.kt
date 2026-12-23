@@ -22,5 +22,16 @@ fun paraCentavos(texto: String): Long {
     return inteiros * 100 + decimais
 }
 
+/** Lê a renda digitada ("3000", "3.000,50", "3000.50"). Devolve null se não for um valor. */
+fun lerRenda(texto: String): Long? {
+    var limpo = texto.trim()
+    limpo = when {
+        "," in limpo -> limpo.replace(".", "")
+        Regex("""\d+\.\d{1,2}""").matches(limpo) -> limpo.replace(".", ",")
+        else -> limpo.replace(".", "")
+    }
+    return if (Regex("""\d{1,7}(,\d{1,2})?""").matches(limpo)) paraCentavos(limpo) else null
+}
+
 fun reaisDe(centavos: Long): String =
     NumberFormat.getCurrencyInstance(Locale.forLanguageTag("pt-BR")).format(centavos / 100.0)

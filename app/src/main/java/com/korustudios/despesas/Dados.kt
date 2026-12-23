@@ -1,6 +1,7 @@
 package com.korustudios.despesas
 
 import android.content.Context
+import java.io.File
 import java.time.LocalDate
 import java.time.YearMonth
 import org.json.JSONArray
@@ -15,7 +16,7 @@ data class Despesa(
     val criada: LocalDate
 )
 
-// Renda de exemplo até a tela de Configurações (passo 10).
+// Renda de exemplo até a pessoa informar a dela em Configurações.
 const val RENDA_EXEMPLO = 300_000L
 
 /** "Hoje", "Amanhã" ou "Dia N". Se o dia N já passou, vale o do mês seguinte. */
@@ -71,6 +72,17 @@ fun despesasDoMes(contexto: Context): List<Despesa> =
 
 fun salvarDespesa(contexto: Context, despesa: Despesa) =
     gravar(contexto, carregarTodas(contexto) + despesa)
+
+fun rendaMensal(contexto: Context): Long = preferencias(contexto).getLong("renda", RENDA_EXEMPLO)
+
+fun salvarRenda(contexto: Context, centavos: Long) =
+    preferencias(contexto).edit().putLong("renda", centavos).apply()
+
+/** Apaga tudo. A lista fica vazia para os exemplos não voltarem. */
+fun excluirDados(contexto: Context) {
+    preferencias(contexto).edit().clear().putString("despesas", "[]").putLong("renda", 0L).apply()
+    File(contexto.cacheDir, NOME_PDF).delete()
+}
 
 fun liberadoHoje(contexto: Context, acao: String): Boolean =
     preferencias(contexto).getString("video_$acao", null) == LocalDate.now().toString()

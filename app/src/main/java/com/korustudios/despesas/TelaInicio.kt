@@ -33,7 +33,8 @@ fun TelaInicio(aoCriarDespesa: () -> Unit, aoAbrirConfiguracoes: () -> Unit, aoA
     val contexto = LocalContext.current
     val despesas = remember { despesasDoMes(contexto).asReversed() }
     val total = despesas.sumOf { it.centavos }
-    val usado = total.toFloat() / RENDA_EXEMPLO
+    val renda = remember { rendaMensal(contexto) }
+    val usado = if (renda > 0) total.toFloat() / renda else 0f
 
     Column(Modifier.fillMaxSize().padding(horizontal = 16.dp)) {
         LazyColumn(
@@ -57,12 +58,15 @@ fun TelaInicio(aoCriarDespesa: () -> Unit, aoAbrirConfiguracoes: () -> Unit, aoA
                     TextButton(onClick = aoAbrirConfiguracoes) { Text("Ajustes") }
                 }
             }
-            item { Resumo("Renda do mês", RENDA_EXEMPLO, MaterialTheme.colorScheme.primary) }
+            item { Resumo("Renda do mês", renda, MaterialTheme.colorScheme.primary) }
             item { Resumo("Total de despesas", total, MaterialTheme.colorScheme.secondary) }
-            item { Resumo("Sobrou", RENDA_EXEMPLO - total, MaterialTheme.colorScheme.tertiary) }
+            item { Resumo("Sobrou", renda - total, MaterialTheme.colorScheme.tertiary) }
             item {
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Text("${(usado * 100).roundToInt()}% da renda usada neste mês")
+                    Text(
+                        if (renda > 0) "${(usado * 100).roundToInt()}% da renda usada neste mês"
+                        else "Informe sua renda em Ajustes"
+                    )
                     LinearProgressIndicator(
                         progress = { usado.coerceIn(0f, 1f) },
                         modifier = Modifier.fillMaxWidth().height(10.dp)
