@@ -39,7 +39,7 @@ fun App() {
                     aoAbrirConfiguracoes = { nav.navigate("Configuracoes") { launchSingleTop = true } }
                 )
             }
-            composable("NovaDespesa") { TelaSecundaria("Nova Despesa") { nav.popBackStack("Inicio", false) } }
+            composable("NovaDespesa") { TelaNovaDespesa { nav.popBackStack("Inicio", false) } }
             composable("Configuracoes") { TelaSecundaria("Configurações") { nav.popBackStack("Inicio", false) } }
         }
     }
