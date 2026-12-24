@@ -13,8 +13,24 @@ data class Despesa(
     val centavos: Long,
     val pagamento: String,
     val vencimento: LocalDate,
-    val criada: LocalDate
+    val criada: LocalDate,
+    val pagaEm: LocalDate? = null
 )
+
+enum class Situacao(val icone: String, val nome: String) {
+    PAGA("✅", "Paga"), PENDENTE("⏳", "Pendente"), ATRASADA("⚠️", "Atrasada")
+}
+
+fun situacao(despesa: Despesa, hoje: LocalDate): Situacao = when {
+    despesa.pagaEm != null -> Situacao.PAGA
+    despesa.vencimento < hoje -> Situacao.ATRASADA
+    else -> Situacao.PENDENTE
+}
+
+/** Paga conta no mês do pagamento; pendente, no do vencimento; atrasada fica no mês atual. */
+fun mesDaDespesa(despesa: Despesa, hoje: LocalDate): YearMonth =
+    despesa.pagaEm?.let { YearMonth.from(it) }
+        ?: maxOf(YearMonth.from(despesa.vencimento), YearMonth.from(hoje))
 
 // Renda de exemplo até a pessoa informar a dela em Configurações.
 const val RENDA_EXEMPLO = 300_000L
@@ -41,7 +57,8 @@ private fun carregarTodas(contexto: Context): List<Despesa> {
         Despesa(
             o.getString("descricao"), o.getString("categoria"), o.getLong("centavos"),
             o.getString("pagamento"), LocalDate.parse(o.getString("vencimento")),
-            LocalDate.parse(o.getString("criada"))
+            LocalDate.parse(o.getString("criada")),
+            o.optString("pagaEm").takeIf { it.isNotEmpty() }?.let { LocalDate.parse(it) }
         )
     }
 }
@@ -54,13 +71,33 @@ private fun gravar(contexto: Context, despesas: List<Despesa>) {
                 .put("descricao", it.descricao).put("categoria", it.categoria)
                 .put("centavos", it.centavos).put("pagamento", it.pagamento)
                 .put("vencimento", it.vencimento.toString()).put("criada", it.criada.toString())
+                .putOpt("pagaEm", it.pagaEm?.toString())
         )
     }
     preferencias(contexto).edit().putString("despesas", lista.toString()).apply()
 }
 
-fun despesasDoMes(contexto: Context): List<Despesa> =
-    carregarTodas(contexto).filter { YearMonth.from(it.criada) == YearMonth.now() }
+fun despesasDoMes(contexto: Context): List<Despesa> {
+    val hoje = LocalDate.now()
+    return carregarTodas(contexto).filter { mesDaDespesa(it, hoje) == YearMonth.from(hoje) }
+}
+
+/** Contas pendentes que vencem nos próximos meses, da mais próxima para a mais distante. */
+fun despesasFuturas(contexto: Context): List<Despesa> {
+    val hoje = LocalDate.now()
+    return carregarTodas(contexto)
+        .filter { mesDaDespesa(it, hoje) > YearMonth.from(hoje) }
+        .sortedBy { it.vencimento }
+}
+
+/** Marca como paga hoje, ou desfaz o pagamento. */
+fun alternarPagamento(contexto: Context, despesa: Despesa) {
+    val todas = carregarTodas(contexto).toMutableList()
+    val posicao = todas.indexOf(despesa)
+    if (posicao < 0) return
+    todas[posicao] = despesa.copy(pagaEm = if (despesa.pagaEm == null) LocalDate.now() else null)
+    gravar(contexto, todas)
+}
 
 fun salvarDespesa(contexto: Context, despesa: Despesa) =
     gravar(contexto, carregarTodas(contexto) + despesa)

@@ -1,5 +1,6 @@
 package com.korustudios.despesas
 
+import java.time.LocalDate
 import android.content.Context
 import android.content.Intent
 import android.graphics.Paint
@@ -34,17 +35,21 @@ fun escreverPdf(despesas: List<Despesa>, saida: OutputStream) {
     paginas.forEachIndexed { indice, linhas ->
         val pagina = documento.startPage(PdfDocument.PageInfo.Builder(595, 842, indice + 1).create())
         val tela = pagina.canvas
-        fun linha(y: Float, a: String, b: String, c: String, d: String, tinta: Paint) {
+        fun linha(y: Float, a: String, b: String, c: String, s: String, d: String, tinta: Paint) {
             tela.drawText(a, 40f, y, tinta)
-            tela.drawText(b, 160f, y, tinta)
-            tela.drawText(c, 360f, y, tinta)
-            tela.drawText(d, 450f, y, tinta)
+            tela.drawText(b, 140f, y, tinta)
+            tela.drawText(c, 310f, y, tinta)
+            tela.drawText(s, 390f, y, tinta)
+            tela.drawText(d, 465f, y, tinta)
         }
         tela.drawText("Despesas do mês", 40f, 50f, titulo)
-        linha(85f, "Categoria", "Descrição", "Vencimento", "Valor", negrito)
+        linha(85f, "Categoria", "Descrição", "Vencimento", "Situação", "Valor", negrito)
         var y = 105f
         linhas.forEach {
-            linha(y, it.categoria, it.descricao, it.vencimento.format(DIA_MES), reaisDe(it.centavos), normal)
+            linha(
+                y, it.categoria, it.descricao, it.vencimento.format(DIA_MES),
+                situacao(it, LocalDate.now()).nome, reaisDe(it.centavos), normal
+            )
             y += 19f
         }
         if (indice == paginas.lastIndex) {

@@ -1,5 +1,6 @@
 package com.korustudios.despesas
 
+import java.time.LocalDate
 import android.widget.Toast
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
@@ -83,13 +84,17 @@ fun TelaPdf(aoVoltar: () -> Unit) {
         if (mostrar) {
             Card(Modifier.fillMaxWidth()) {
                 Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                    LinhaTabela("Categoria", "Descrição", "Venc.", "Valor", true)
+                    LinhaTabela("Categoria", "Descrição", "Venc.", "", "Valor", true)
                     HorizontalDivider()
                     despesas.forEach {
-                        LinhaTabela(it.categoria, it.descricao, it.vencimento.format(DIA_MES), reaisDe(it.centavos))
+                        LinhaTabela(
+                            it.categoria, it.descricao, it.vencimento.format(DIA_MES),
+                            situacao(it, LocalDate.now()).icone, reaisDe(it.centavos)
+                        )
                     }
                     HorizontalDivider()
                     Text("Total do mês: ${reaisDe(despesas.sumOf { it.centavos })}", fontWeight = FontWeight.Bold)
+                    Text("✅ Paga  ⏳ Pendente  ⚠️ Atrasada", style = MaterialTheme.typography.bodySmall)
                     Text(RODAPE, style = MaterialTheme.typography.bodySmall)
                 }
             }
@@ -121,13 +126,14 @@ fun TelaPdf(aoVoltar: () -> Unit) {
 }
 
 @Composable
-private fun LinhaTabela(a: String, b: String, c: String, d: String, titulo: Boolean = false) {
+private fun LinhaTabela(a: String, b: String, c: String, s: String, d: String, titulo: Boolean = false) {
     val peso = if (titulo) FontWeight.Bold else FontWeight.Normal
     val estilo = MaterialTheme.typography.bodySmall
     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(4.dp)) {
         Text(a, Modifier.weight(1.1f), style = estilo, fontWeight = peso)
         Text(b, Modifier.weight(1.2f), style = estilo, fontWeight = peso)
         Text(c, Modifier.weight(0.7f), style = estilo, fontWeight = peso)
+        Text(s, Modifier.weight(0.3f), style = estilo)
         Text(d, Modifier.weight(1.1f), style = estilo, fontWeight = peso)
     }
 }

@@ -56,6 +56,7 @@ fun TelaNovaDespesa(aoVoltar: () -> Unit) {
     var categoria by rememberSaveable { mutableStateOf("") }
     var pagamento by rememberSaveable { mutableStateOf("") }
     var vencimento by rememberSaveable { mutableStateOf("") }
+    var jaPaguei by rememberSaveable { mutableStateOf(false) }
     var lida by rememberSaveable { mutableStateOf("") }
     var categoriaLida by rememberSaveable { mutableStateOf("") }
     var lendo by rememberSaveable { mutableStateOf(false) }
@@ -139,6 +140,12 @@ fun TelaNovaDespesa(aoVoltar: () -> Unit) {
         Opcoes("Vencimento", visiveis.map { it to it } + (outro to rotuloOutro), vencimento) {
             if (it == outro) abrirCalendario = true else vencimento = it
         }
+        FilterChip(
+            selected = jaPaguei,
+            onClick = { jaPaguei = !jaPaguei },
+            label = { Text(if (jaPaguei) "✅ Já paguei" else "Já paguei") },
+            modifier = Modifier.align(Alignment.Start)
+        )
         Button(
             enabled = !salvo,
             modifier = Modifier.fillMaxWidth().height(56.dp),
@@ -159,7 +166,10 @@ fun TelaNovaDespesa(aoVoltar: () -> Unit) {
                     val descricao = if (categoria == categoriaLida) lida else categoria
                     salvarDespesa(
                         contexto,
-                        Despesa(descricao, categoria, centavos, pagamento, dataDeVencimento(vencimento, hoje), hoje)
+                        Despesa(
+                            descricao, categoria, centavos, pagamento,
+                            dataDeVencimento(vencimento, hoje), hoje, if (jaPaguei) hoje else null
+                        )
                     )
                     Toast.makeText(contexto, "Despesa salva!", Toast.LENGTH_SHORT).show()
                     aoVoltar()
