@@ -122,4 +122,19 @@ class FluxoTest {
         app.waitUntil(30_000) { lida != null || falhou }
         org.junit.Assert.assertEquals(ContaLida(18990, LocalDate.of(2027, 1, 10)), lida)
     }
+
+    @Test fun mesAnterior() {
+        val antes = LocalDate.now().minusMonths(1).withDayOfMonth(10)
+        salvarDespesa(app.activity, Despesa("Conta antiga", "Luz", 7700, "Pix", antes, antes, antes))
+        app.activityRule.scenario.recreate()
+        assertTrue("não aparece no mês atual", !existe("Conta antiga"))
+        app.onNodeWithContentDescription("Mês anterior").performClick()
+        app.waitForIdle()
+        naLista("Conta antiga")
+        app.onNode(hasScrollToNodeAction()).performScrollToNode(hasContentDescription("Próximo mês"))
+        app.onNodeWithContentDescription("Próximo mês").performClick()
+        app.waitForIdle()
+        assertTrue("voltou ao mês atual", !existe("Conta antiga"))
+        excluirDados(app.activity)
+    }
 }
