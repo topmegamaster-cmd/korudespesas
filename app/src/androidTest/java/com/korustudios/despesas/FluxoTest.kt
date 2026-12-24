@@ -42,28 +42,34 @@ class FluxoTest {
         naLista("Pet")
         passo("salvar")
 
-        // QR da conta de luz
+        // Leitor: sem Google Play Services no emulador, não pode travar
         toca("Nova Despesa", true)
-        toca("LER QR DA CONTA", true)
-        toca("Simular Conta de Luz")
+        toca("LER QR OU CÓDIGO", true)
         app.waitForIdle()
-        rolaEToca("Cartão", true)
-        rolaEToca("Salvar Despesa", true)
-        naLista("Conta de Luz")
-        passo("qr")
+        Thread.sleep(3000)
+        passo("leitor")
+        androidx.test.espresso.Espresso.pressBack()
+        app.waitForIdle()
 
-        // A luz vence no mês seguinte: marcar como paga, depois apagar
+        // Conta do mês seguinte: marcar como paga e apagar
+        toca("Nova Despesa", true)
+        toca("5")
+        rolaEToca("Luz", true)
+        rolaEToca("Cartão", true)
+        rolaEToca("Dia 10")
+        rolaEToca("Salvar Despesa", true)
+        app.waitForIdle()
         naLista("Próximos meses")
-        naLista("Conta de Luz")
-        app.onNodeWithText("Conta de Luz").performClick()
+        naLista("Luz")
+        app.onNodeWithText("Luz").performClick()
         toca("Marcar como paga")
         app.waitForIdle()
         naLista("Paga em")
-        naLista("Conta de Luz")
-        app.onNodeWithText("Conta de Luz").performClick()
+        naLista("Luz")
+        app.onNodeWithText("Luz").performClick()
         toca("Apagar")
         app.waitForIdle()
-        assertTrue("despesa apagada", !existe("Conta de Luz"))
+        assertTrue("despesa apagada", !existe("Luz"))
         passo("pagar e apagar")
 
         // PDF: um vídeo libera só o botão usado
