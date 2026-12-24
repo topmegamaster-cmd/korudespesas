@@ -25,6 +25,12 @@ Os anúncios ainda são simulados, e a renda inicial é de exemplo.
 6. Tudo em português.
 7. Nunca inventar ID do AdMob: usar `PLACEHOLDER_ADMOB`.
 
+## Contas pagas e pendentes
+
+- ✅ Paga: conta no mês em que foi paga.
+- ⏳ Pendente: conta no mês do vencimento.
+- ⚠️ Atrasada: continua no mês atual até ser paga.
+
 ## Roteiro
 
 - [x] 1. Criar o projeto (estrutura base)
@@ -49,7 +55,6 @@ Os anúncios ainda são simulados, e a renda inicial é de exemplo.
 
 **Uso no dia a dia**
 - Editar despesas (já é possível apagar).
-- Marcar como paga ou pendente.
 - Trocar de mês e ver o histórico.
 - Botões no Início para PDF do Mês, Meta de Economia e Configurações.
 - Pedir confirmação em "Excluir meus dados".

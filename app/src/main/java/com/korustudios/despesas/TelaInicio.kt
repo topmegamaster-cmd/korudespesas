@@ -1,5 +1,6 @@
 package com.korustudios.despesas
 
+import java.time.LocalDate
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.getValue
@@ -37,8 +38,16 @@ import kotlin.math.roundToInt
 fun TelaInicio(aoCriarDespesa: () -> Unit, aoAbrirConfiguracoes: () -> Unit, aoAbrirPdf: () -> Unit, aoAbrirMeta: () -> Unit) {
     val contexto = LocalContext.current
     var despesas by remember { mutableStateOf(despesasDoMes(contexto).asReversed()) }
-    var paraApagar by remember { mutableStateOf<Despesa?>(null) }
+    var futuras by remember { mutableStateOf(despesasFuturas(contexto)) }
+    var escolhida by remember { mutableStateOf<Despesa?>(null) }
+    val hoje = LocalDate.now()
+    fun atualizar() {
+        despesas = despesasDoMes(contexto).asReversed()
+        futuras = despesasFuturas(contexto)
+        escolhida = null
+    }
     val total = despesas.sumOf { it.centavos }
+    val pago = despesas.filter { it.pagaEm != null }.sumOf { it.centavos }
     val renda = remember { rendaMensal(contexto) }
     val usado = if (renda > 0) total.toFloat() / renda else 0f
 
@@ -65,7 +74,12 @@ fun TelaInicio(aoCriarDespesa: () -> Unit, aoAbrirConfiguracoes: () -> Unit, aoA
                 }
             }
             item { Resumo("Renda do mês", renda, MaterialTheme.colorScheme.primary) }
-            item { Resumo("Total de despesas", total, MaterialTheme.colorScheme.secondary) }
+            item {
+                Resumo(
+                    "Total de despesas", total, MaterialTheme.colorScheme.secondary,
+                    "Pago: ${reaisDe(pago)}  •  A pagar: ${reaisDe(total - pago)}"
+                )
+            }
             item { Resumo("Sobrou", renda - total, MaterialTheme.colorScheme.tertiary) }
             item {
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -82,18 +96,15 @@ fun TelaInicio(aoCriarDespesa: () -> Unit, aoAbrirConfiguracoes: () -> Unit, aoA
             item { Text("Últimas despesas", style = MaterialTheme.typography.titleMedium) }
             item {
                 Text(
-                    if (despesas.isEmpty()) "Nenhuma despesa ainda" else "Toque em uma despesa para apagar",
+                    if (despesas.isEmpty() && futuras.isEmpty()) "Nenhuma despesa ainda"
+                    else "Toque em uma despesa para marcar como paga ou apagar",
                     style = MaterialTheme.typography.bodySmall
                 )
             }
-            items(despesas) { despesa ->
-                Column(Modifier.clickable(onClickLabel = "Apagar") { paraApagar = despesa }) {
-                    Row(Modifier.fillMaxWidth().padding(vertical = 8.dp)) {
-                        Text(despesa.descricao, Modifier.weight(1f))
-                        Text(reaisDe(despesa.centavos), fontWeight = FontWeight.SemiBold)
-                    }
-                    HorizontalDivider()
-                }
+            items(despesas) { despesa -> LinhaDespesa(despesa, hoje) { escolhida = despesa } }
+            if (futuras.isNotEmpty()) {
+                item { Text("Próximos meses", style = MaterialTheme.typography.titleMedium) }
+                items(futuras) { despesa -> LinhaDespesa(despesa, hoje) { escolhida = despesa } }
             }
         }
         Spacer(Modifier.height(12.dp))
@@ -108,25 +119,60 @@ fun TelaInicio(aoCriarDespesa: () -> Unit, aoAbrirConfiguracoes: () -> Unit, aoA
         Spacer(Modifier.height(16.dp))
     }
 
-    paraApagar?.let { despesa ->
+    escolhida?.let { despesa ->
         AlertDialog(
-            onDismissRequest = { paraApagar = null },
-            title = { Text("Apagar despesa?") },
-            text = { Text("${despesa.descricao} - ${reaisDe(despesa.centavos)}") },
+            onDismissRequest = { escolhida = null },
+            title = { Text(despesa.descricao) },
+            text = { Text(reaisDe(despesa.centavos)) },
             confirmButton = {
                 TextButton(onClick = {
-                    excluirDespesa(contexto, despesa)
-                    despesas = despesasDoMes(contexto).asReversed()
-                    paraApagar = null
-                }) { Text("Apagar", color = MaterialTheme.colorScheme.error) }
+                    alternarPagamento(contexto, despesa)
+                    atualizar()
+                }) { Text(if (despesa.pagaEm == null) "Marcar como paga" else "Desfazer pagamento") }
             },
-            dismissButton = { TextButton(onClick = { paraApagar = null }) { Text("Cancelar") } }
+            dismissButton = {
+                Row {
+                    TextButton(onClick = {
+                        excluirDespesa(contexto, despesa)
+                        atualizar()
+                    }) { Text("Apagar", color = MaterialTheme.colorScheme.error) }
+                    TextButton(onClick = { escolhida = null }) { Text("Cancelar") }
+                }
+            }
         )
     }
 }
 
 @Composable
-private fun Resumo(titulo: String, centavos: Long, cor: Color) =
+private fun LinhaDespesa(despesa: Despesa, hoje: LocalDate, aoTocar: () -> Unit) {
+    val estado = situacao(despesa, hoje)
+    val data = when (estado) {
+        Situacao.PAGA -> "Paga em ${despesa.pagaEm?.format(DIA_MES)}"
+        Situacao.PENDENTE -> "Vence ${despesa.vencimento.format(DIA_MES)}"
+        Situacao.ATRASADA -> "Atrasada - venceu ${despesa.vencimento.format(DIA_MES)}"
+    }
+    Column(Modifier.clickable(onClick = aoTocar)) {
+        Row(
+            Modifier.fillMaxWidth().padding(vertical = 8.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Column(Modifier.weight(1f)) {
+                Text(despesa.descricao)
+                Text(
+                    "${estado.icone} $data",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = if (estado == Situacao.ATRASADA) MaterialTheme.colorScheme.error
+                    else MaterialTheme.colorScheme.onSurfaceVariant
+                )
+            }
+            Text(reaisDe(despesa.centavos), fontWeight = FontWeight.SemiBold)
+        }
+        HorizontalDivider()
+    }
+}
+
+@Composable
+private fun Resumo(titulo: String, centavos: Long, cor: Color, detalhe: String? = null) =
     Card(Modifier.fillMaxWidth()) {
         Column(Modifier.padding(16.dp)) {
             Text(titulo, style = MaterialTheme.typography.labelLarge)
@@ -136,5 +182,6 @@ private fun Resumo(titulo: String, centavos: Long, cor: Color) =
                 fontWeight = FontWeight.Bold,
                 color = cor
             )
+            detalhe?.let { Text(it, style = MaterialTheme.typography.bodySmall) }
         }
     }
