@@ -1,5 +1,10 @@
 package com.korustudios.despesas
 
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.getValue
+import androidx.compose.material3.AlertDialog
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -31,7 +36,8 @@ import kotlin.math.roundToInt
 @Composable
 fun TelaInicio(aoCriarDespesa: () -> Unit, aoAbrirConfiguracoes: () -> Unit, aoAbrirPdf: () -> Unit, aoAbrirMeta: () -> Unit) {
     val contexto = LocalContext.current
-    val despesas = remember { despesasDoMes(contexto).asReversed() }
+    var despesas by remember { mutableStateOf(despesasDoMes(contexto).asReversed()) }
+    var paraApagar by remember { mutableStateOf<Despesa?>(null) }
     val total = despesas.sumOf { it.centavos }
     val renda = remember { rendaMensal(contexto) }
     val usado = if (renda > 0) total.toFloat() / renda else 0f
@@ -74,8 +80,14 @@ fun TelaInicio(aoCriarDespesa: () -> Unit, aoAbrirConfiguracoes: () -> Unit, aoA
                 }
             }
             item { Text("Últimas despesas", style = MaterialTheme.typography.titleMedium) }
+            item {
+                Text(
+                    if (despesas.isEmpty()) "Nenhuma despesa ainda" else "Toque em uma despesa para apagar",
+                    style = MaterialTheme.typography.bodySmall
+                )
+            }
             items(despesas) { despesa ->
-                Column {
+                Column(Modifier.clickable(onClickLabel = "Apagar") { paraApagar = despesa }) {
                     Row(Modifier.fillMaxWidth().padding(vertical = 8.dp)) {
                         Text(despesa.descricao, Modifier.weight(1f))
                         Text(reaisDe(despesa.centavos), fontWeight = FontWeight.SemiBold)
@@ -94,6 +106,22 @@ fun TelaInicio(aoCriarDespesa: () -> Unit, aoAbrirConfiguracoes: () -> Unit, aoA
             modifier = Modifier.fillMaxWidth().height(56.dp)
         ) { Text("➕ Nova Despesa", style = MaterialTheme.typography.titleMedium) }
         Spacer(Modifier.height(16.dp))
+    }
+
+    paraApagar?.let { despesa ->
+        AlertDialog(
+            onDismissRequest = { paraApagar = null },
+            title = { Text("Apagar despesa?") },
+            text = { Text("${despesa.descricao} - ${reaisDe(despesa.centavos)}") },
+            confirmButton = {
+                TextButton(onClick = {
+                    excluirDespesa(contexto, despesa)
+                    despesas = despesasDoMes(contexto).asReversed()
+                    paraApagar = null
+                }) { Text("Apagar", color = MaterialTheme.colorScheme.error) }
+            },
+            dismissButton = { TextButton(onClick = { paraApagar = null }) { Text("Cancelar") } }
+        )
     }
 }
 

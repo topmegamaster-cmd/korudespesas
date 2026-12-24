@@ -33,16 +33,8 @@ fun dataDeVencimento(opcao: String, hoje: LocalDate): LocalDate = when (opcao) {
 private fun preferencias(contexto: Context) =
     contexto.getSharedPreferences("koru", Context.MODE_PRIVATE)
 
-private fun exemplos(): List<Despesa> {
-    val hoje = LocalDate.now()
-    return listOf("Aluguel" to 85_000L, "Luz" to 18_990L, "Mercado" to 62_000L).map { (nome, valor) ->
-        Despesa(nome, nome, valor, "Pix", hoje, hoje)
-    }
-}
-
 private fun carregarTodas(contexto: Context): List<Despesa> {
-    val texto = preferencias(contexto).getString("despesas", null)
-    if (texto == null) return exemplos().also { gravar(contexto, it) }
+    val texto = preferencias(contexto).getString("despesas", null) ?: return emptyList()
     val lista = JSONArray(texto)
     return List(lista.length()) { i ->
         val o = lista.getJSONObject(i)
@@ -73,14 +65,18 @@ fun despesasDoMes(contexto: Context): List<Despesa> =
 fun salvarDespesa(contexto: Context, despesa: Despesa) =
     gravar(contexto, carregarTodas(contexto) + despesa)
 
+/** Apaga só uma despesa (se houver iguais, só a primeira). */
+fun excluirDespesa(contexto: Context, despesa: Despesa) =
+    gravar(contexto, carregarTodas(contexto) - despesa)
+
 fun rendaMensal(contexto: Context): Long = preferencias(contexto).getLong("renda", RENDA_EXEMPLO)
 
 fun salvarRenda(contexto: Context, centavos: Long) =
     preferencias(contexto).edit().putLong("renda", centavos).apply()
 
-/** Apaga tudo. A lista fica vazia para os exemplos não voltarem. */
+/** Apaga tudo; a renda fica zerada. */
 fun excluirDados(contexto: Context) {
-    preferencias(contexto).edit().clear().putString("despesas", "[]").putLong("renda", 0L).apply()
+    preferencias(contexto).edit().clear().putLong("renda", 0L).apply()
     File(contexto.cacheDir, NOME_PDF).delete()
 }
 

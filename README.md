@@ -6,7 +6,7 @@ App Android para controlar as despesas do mês, por **Koru Studios**.
 
 A `main` tem a estrutura base com API 36, tema e navegação entre as 3 telas. A tela Início está pronta, com dados de exemplo. Passos 1 a 10 prontos: cadastro de despesas gravado no aparelho, QR simulado, PDF do mês e vídeo premiado simulado meta de economia e configurações.
 
-Os anúncios ainda são simulados, e as três primeiras despesas e a renda inicial são de exemplo.
+Os anúncios ainda são simulados, e a renda inicial é de exemplo.
 
 ## Tecnologia
 
@@ -48,7 +48,7 @@ Os anúncios ainda são simulados, e as três primeiras despesas e a renda inici
 - **Campo de descrição:** o PDF tem essa coluna, mas nenhuma tela a preenche.
 
 **Uso no dia a dia**
-- Editar e excluir despesas.
+- Editar despesas (já é possível apagar).
 - Marcar como paga ou pendente.
 - Trocar de mês e ver o histórico.
 - Botões no Início para PDF do Mês, Meta de Economia e Configurações.
