@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
     <application
+        android:icon="@mipmap/icone"
         android:label="Koru Despesas"
         android:theme="@style/Theme.Koru">
         <activity android:name=".MainActivity" android:exported="true">
