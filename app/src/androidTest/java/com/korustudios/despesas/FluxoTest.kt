@@ -33,7 +33,7 @@ class FluxoTest {
         toca("Nova Despesa", true)
         toca("8"); toca("0")
         rolaEToca("Pet", true)
-        rolaEToca("Pix", true)
+        rolaEToca("⚡ Pix")
         rolaEToca("Outro dia", true); toca("Cancelar")
         rolaEToca("Hoje")
         rolaEToca("Salvar Despesa", true)
