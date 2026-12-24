@@ -31,6 +31,8 @@ Os anúncios ainda são simulados, e a renda inicial é de exemplo.
 - ⏳ Pendente: conta no mês do vencimento.
 - ⚠️ Atrasada: continua no mês atual até ser paga.
 
+Na tela Início, as setas ◀ ▶ mostram os meses anteriores.
+
 ## Roteiro
 
 - [x] 1. Criar o projeto (estrutura base)
@@ -55,7 +57,7 @@ Os anúncios ainda são simulados, e a renda inicial é de exemplo.
 
 **Uso no dia a dia**
 - Editar despesas (já é possível apagar).
-- Trocar de mês e ver o histórico.
+- Gerar o PDF de meses anteriores.
 - Botões no Início para PDF do Mês, Meta de Economia e Configurações.
 - Pedir confirmação em "Excluir meus dados".
 

@@ -77,9 +77,16 @@ private fun gravar(contexto: Context, despesas: List<Despesa>) {
     preferencias(contexto).edit().putString("despesas", lista.toString()).apply()
 }
 
-fun despesasDoMes(contexto: Context): List<Despesa> {
+fun despesasDoMes(contexto: Context, mes: YearMonth = YearMonth.now()): List<Despesa> {
     val hoje = LocalDate.now()
-    return carregarTodas(contexto).filter { mesDaDespesa(it, hoje) == YearMonth.from(hoje) }
+    return carregarTodas(contexto).filter { mesDaDespesa(it, hoje) == mes }
+}
+
+/** Até onde dá para voltar: 12 meses, ou o mês da despesa mais antiga, se for antes. */
+fun primeiroMes(contexto: Context): YearMonth {
+    val hoje = LocalDate.now()
+    val umAnoAtras = YearMonth.from(hoje).minusMonths(12)
+    return minOf(carregarTodas(contexto).minOfOrNull { mesDaDespesa(it, hoje) } ?: umAnoAtras, umAnoAtras)
 }
 
 /** Contas pendentes que vencem nos próximos meses, da mais próxima para a mais distante. */

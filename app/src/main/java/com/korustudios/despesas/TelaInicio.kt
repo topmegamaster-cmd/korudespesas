@@ -1,5 +1,12 @@
 package com.korustudios.despesas
 
+import java.util.Locale
+import java.time.format.DateTimeFormatter
+import java.time.YearMonth
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.runtime.saveable.rememberSaveable
 import java.time.LocalDate
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.mutableStateOf
@@ -37,12 +44,21 @@ import kotlin.math.roundToInt
 @Composable
 fun TelaInicio(aoCriarDespesa: () -> Unit, aoAbrirConfiguracoes: () -> Unit, aoAbrirPdf: () -> Unit, aoAbrirMeta: () -> Unit) {
     val contexto = LocalContext.current
-    var despesas by remember { mutableStateOf(despesasDoMes(contexto).asReversed()) }
+    // Mês escolhido, como "AAAA-MM".
+    var mesEscolhido by rememberSaveable { mutableStateOf(YearMonth.now().toString()) }
+    val mes = YearMonth.parse(mesEscolhido)
+    val atual = mes == YearMonth.now()
+    var despesas by remember { mutableStateOf(despesasDoMes(contexto, mes).asReversed()) }
+    val primeiro = remember { primeiroMes(contexto) }
+    fun mudarMes(novo: YearMonth) {
+        mesEscolhido = novo.toString()
+        despesas = despesasDoMes(contexto, novo).asReversed()
+    }
     var futuras by remember { mutableStateOf(despesasFuturas(contexto)) }
     var escolhida by remember { mutableStateOf<Despesa?>(null) }
     val hoje = LocalDate.now()
     fun atualizar() {
-        despesas = despesasDoMes(contexto).asReversed()
+        despesas = despesasDoMes(contexto, mes).asReversed()
         futuras = despesasFuturas(contexto)
         escolhida = null
     }
@@ -73,15 +89,35 @@ fun TelaInicio(aoCriarDespesa: () -> Unit, aoAbrirConfiguracoes: () -> Unit, aoA
                     TextButton(onClick = aoAbrirConfiguracoes) { Text("Ajustes") }
                 }
             }
-            item { Resumo("Renda do mês", renda, MaterialTheme.colorScheme.primary) }
+            item {
+                Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                    TextButton(
+                        enabled = mes > primeiro,
+                        onClick = { mudarMes(mes.minusMonths(1)) },
+                        modifier = Modifier.semantics { contentDescription = "Mês anterior" }
+                    ) { Text("◀") }
+                    Text(
+                        nomeDoMes(mes),
+                        Modifier.weight(1f),
+                        textAlign = TextAlign.Center,
+                        style = MaterialTheme.typography.titleMedium
+                    )
+                    TextButton(
+                        enabled = !atual,
+                        onClick = { mudarMes(mes.plusMonths(1)) },
+                        modifier = Modifier.semantics { contentDescription = "Próximo mês" }
+                    ) { Text("▶") }
+                }
+            }
+            if (atual) item { Resumo("Renda do mês", renda, MaterialTheme.colorScheme.primary) }
             item {
                 Resumo(
                     "Total de despesas", total, MaterialTheme.colorScheme.secondary,
                     "Pago: ${reaisDe(pago)}  •  A pagar: ${reaisDe(total - pago)}"
                 )
             }
-            item { Resumo("Sobrou", renda - total, MaterialTheme.colorScheme.tertiary) }
-            item {
+            if (atual) item { Resumo("Sobrou", renda - total, MaterialTheme.colorScheme.tertiary) }
+            if (atual) item {
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     Text(
                         if (renda > 0) "${(usado * 100).roundToInt()}% da renda usada neste mês"
@@ -93,23 +129,27 @@ fun TelaInicio(aoCriarDespesa: () -> Unit, aoAbrirConfiguracoes: () -> Unit, aoA
                     )
                 }
             }
-            item { Text("Últimas despesas", style = MaterialTheme.typography.titleMedium) }
+            item { Text(if (atual) "Últimas despesas" else "Despesas do mês", style = MaterialTheme.typography.titleMedium) }
             item {
                 Text(
-                    if (despesas.isEmpty() && futuras.isEmpty()) "Nenhuma despesa ainda"
+                    if (!atual && despesas.isEmpty()) "Nenhuma despesa neste mês"
+                    else if (atual && despesas.isEmpty() && futuras.isEmpty()) "Nenhuma despesa ainda"
                     else "Toque em uma despesa para marcar como paga ou apagar",
                     style = MaterialTheme.typography.bodySmall
                 )
             }
             items(despesas) { despesa -> LinhaDespesa(despesa, hoje) { escolhida = despesa } }
-            if (futuras.isNotEmpty()) {
+            if (atual && futuras.isNotEmpty()) {
                 item { Text("Próximos meses", style = MaterialTheme.typography.titleMedium) }
                 items(futuras) { despesa -> LinhaDespesa(despesa, hoje) { escolhida = despesa } }
             }
         }
         Spacer(Modifier.height(12.dp))
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            OutlinedButton(onClick = aoAbrirPdf, modifier = Modifier.weight(1f)) { Text("📄 PDF do Mês") }
+            // O PDF é sempre do mês atual.
+            OutlinedButton(onClick = aoAbrirPdf, enabled = atual, modifier = Modifier.weight(1f)) {
+                Text("📄 PDF do Mês")
+            }
             OutlinedButton(onClick = aoAbrirMeta, modifier = Modifier.weight(1f)) { Text("🎯 Meta") }
         }
         Button(
@@ -185,3 +225,7 @@ private fun Resumo(titulo: String, centavos: Long, cor: Color, detalhe: String? 
             detalhe?.let { Text(it, style = MaterialTheme.typography.bodySmall) }
         }
     }
+
+private fun nomeDoMes(mes: YearMonth): String =
+    mes.format(DateTimeFormatter.ofPattern("MMMM 'de' yyyy", Locale.forLanguageTag("pt-BR")))
+        .replaceFirstChar { it.uppercase() }
