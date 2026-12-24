@@ -1,5 +1,7 @@
 package com.korustudios.despesas
 
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import java.time.format.DateTimeFormatter
 import java.time.ZoneOffset
 import java.time.Instant
@@ -9,8 +11,6 @@ import androidx.compose.material3.DatePickerDialog
 import androidx.compose.material3.DatePicker
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
-import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.withFrameNanos
 import java.time.LocalDate
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.runtime.remember
@@ -57,37 +57,39 @@ fun TelaNovaDespesa(aoVoltar: () -> Unit) {
     var pagamento by rememberSaveable { mutableStateOf("") }
     var vencimento by rememberSaveable { mutableStateOf("") }
     var jaPaguei by rememberSaveable { mutableStateOf(false) }
-    var lida by rememberSaveable { mutableStateOf("") }
-    var categoriaLida by rememberSaveable { mutableStateOf("") }
-    var lendo by rememberSaveable { mutableStateOf(false) }
+    var lendo by remember { mutableStateOf(false) }
     var salvo by remember { mutableStateOf(false) }
     var abrirCalendario by rememberSaveable { mutableStateOf(false) }
     val rolagem = rememberScrollState()
-    var irAoFim by rememberSaveable { mutableStateOf(false) }
 
-    // Depois de ler o QR, mostra o pagamento e o botão Salvar.
-    LaunchedEffect(lendo, irAoFim) {
-        if (!lendo && irAoFim) {
-            withFrameNanos { }
-            rolagem.animateScrollTo(rolagem.maxValue)
-            irAoFim = false
+    fun avisar(texto: String) = Toast.makeText(contexto, texto, Toast.LENGTH_LONG).show()
+
+    val camera = rememberLauncherForActivityResult(ActivityResultContracts.TakePicture()) { tirou ->
+        if (!tirou) {
+            apagarFoto(contexto)
+            return@rememberLauncherForActivityResult
         }
-    }
-
-    if (lendo) {
-        LeitorQrSimulado(
-            aoLer = {
-                digitado = it.valor
-                categoria = it.categoria
-                vencimento = it.vencimento
-                lida = it.descricao
-                categoriaLida = it.categoria
+        lendo = true
+        lerFoto(
+            contexto,
+            aoLer = { conta ->
                 lendo = false
-                irAoFim = true
+                conta.centavos?.let { digitado = "%d,%02d".format(it / 100, it % 100) }
+                conta.vencimento?.let { vencimento = it.toString() }
+                avisar(
+                    when {
+                        conta.centavos != null && conta.vencimento != null -> "Confira o valor e o vencimento."
+                        conta.centavos != null -> "Achei só o valor. Escolha o vencimento."
+                        conta.vencimento != null -> "Achei só o vencimento. Digite o valor."
+                        else -> "Não consegui ler. Tente outra foto, com boa luz."
+                    }
+                )
             },
-            aoFechar = { lendo = false }
+            aoFalhar = {
+                lendo = false
+                avisar("Não foi possível ler a foto.")
+            }
         )
-        return
     }
 
     Column(
@@ -97,11 +99,21 @@ fun TelaNovaDespesa(aoVoltar: () -> Unit) {
     ) {
         TextButton(onClick = aoVoltar, modifier = Modifier.align(Alignment.Start)) { Text("Voltar") }
         Text("Nova Despesa", style = MaterialTheme.typography.titleLarge)
-        Button(onClick = { lendo = true }, modifier = Modifier.fillMaxWidth().height(56.dp)) {
-            Text("📷 LER QR DA CONTA", style = MaterialTheme.typography.titleMedium)
+        Button(
+            enabled = !lendo,
+            onClick = {
+                runCatching { camera.launch(enderecoDaFoto(contexto)) }
+                    .onFailure { avisar("Não foi possível abrir a câmera.") }
+            },
+            modifier = Modifier.fillMaxWidth().height(56.dp)
+        ) {
+            Text(
+                if (lendo) "Lendo a foto..." else "📷 FOTOGRAFAR CONTA",
+                style = MaterialTheme.typography.titleMedium
+            )
         }
         Text(
-            "Aponte para o QR da nota ou boleto - preenche sozinho",
+            "Pega o valor e o vencimento - confira antes de salvar",
             style = MaterialTheme.typography.bodySmall
         )
         Text(
@@ -128,16 +140,12 @@ fun TelaNovaDespesa(aoVoltar: () -> Unit) {
         val atalhos = listOf("Hoje", "Amanhã", "Dia 10", "Dia 20")
         // Data escolhida no calendário, guardada como "AAAA-MM-DD".
         val escolhida = vencimento.takeIf { "-" in it }?.let { LocalDate.parse(it) }
-        // Mostra também a data preenchida pelo QR, como "Dia 15".
-        val visiveis =
-            if (vencimento.isEmpty() || vencimento in atalhos || escolhida != null) atalhos
-            else atalhos + vencimento
         val outro = if (escolhida != null) vencimento else "Outro"
         val rotuloOutro = escolhida?.let {
             val formato = if (it.year == LocalDate.now().year) "dd/MM" else "dd/MM/yy"
             "📅 " + it.format(DateTimeFormatter.ofPattern(formato))
         } ?: "📅 Outro dia"
-        Opcoes("Vencimento", visiveis.map { it to it } + (outro to rotuloOutro), vencimento) {
+        Opcoes("Vencimento", atalhos.map { it to it } + (outro to rotuloOutro), vencimento) {
             if (it == outro) abrirCalendario = true else vencimento = it
         }
         FilterChip(
@@ -163,11 +171,10 @@ fun TelaNovaDespesa(aoVoltar: () -> Unit) {
                 } else {
                     salvo = true
                     val hoje = LocalDate.now()
-                    val descricao = if (categoria == categoriaLida) lida else categoria
                     salvarDespesa(
                         contexto,
                         Despesa(
-                            descricao, categoria, centavos, pagamento,
+                            categoria, categoria, centavos, pagamento,
                             dataDeVencimento(vencimento, hoje), hoje, if (jaPaguei) hoje else null
                         )
                     )
