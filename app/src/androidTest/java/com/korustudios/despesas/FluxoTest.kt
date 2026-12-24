@@ -42,14 +42,6 @@ class FluxoTest {
         naLista("Pet")
         passo("salvar")
 
-        // Leitor: sem Google Play Services no emulador, não pode travar
-        toca("Nova Despesa", true)
-        toca("LER QR OU CÓDIGO", true)
-        app.waitForIdle()
-        Thread.sleep(3000)
-        passo("leitor")
-        rolaEToca("Voltar")
-
         // Conta do mês seguinte: marcar como paga e apagar
         toca("Nova Despesa", true)
         toca("5")
@@ -99,5 +91,35 @@ class FluxoTest {
         val saida = ByteArrayOutputStream()
         escreverPdf(List(80) { Despesa("Luz", "Luz", 100, "Pix", hoje, hoje) }, saida)
         assertTrue(saida.toByteArray().decodeToString(0, 4) == "%PDF")
+    }
+
+    @Test fun leituraDeUmaContaDesenhada() {
+        val imagem = android.graphics.Bitmap.createBitmap(1200, 900, android.graphics.Bitmap.Config.ARGB_8888)
+        val tela = android.graphics.Canvas(imagem)
+        tela.drawColor(android.graphics.Color.WHITE)
+        val tinta = android.graphics.Paint().apply {
+            color = android.graphics.Color.BLACK
+            textSize = 40f
+            isAntiAlias = true
+        }
+        tela.drawText("COMPANHIA DE ENERGIA", 60f, 80f, tinta)
+        tela.drawText("Emissao 01/12/2026", 60f, 160f, tinta)
+        tela.drawText("VENCIMENTO", 60f, 320f, tinta)
+        tela.drawText("TOTAL A PAGAR", 700f, 320f, tinta)
+        tela.drawText("10/01/2027", 60f, 390f, tinta)
+        tela.drawText("R$ 189,90", 700f, 390f, tinta)
+
+        var lida: ContaLida? = null
+        var falhou = false
+        reconhecer(
+            com.google.mlkit.vision.common.InputImage.fromBitmap(imagem, 0),
+            aoLer = {
+                android.util.Log.i("KORU", "trechos: " + it.joinToString { t -> t.texto })
+                lida = lerConta(it)
+            },
+            aoFalhar = { falhou = true }
+        )
+        app.waitUntil(30_000) { lida != null || falhou }
+        org.junit.Assert.assertEquals(ContaLida(18990, LocalDate.of(2027, 1, 10)), lida)
     }
 }

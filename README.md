@@ -4,7 +4,7 @@ App Android para controlar as despesas do mês, por **Koru Studios**.
 
 ## Situação atual (23/12/2026)
 
-A `main` tem a estrutura base com API 36, tema e navegação entre as 3 telas. A tela Início está pronta, com dados de exemplo. Passos 1 a 10 prontos: cadastro de despesas gravado no aparelho, leitura de QR e código de barras, PDF do mês e vídeo premiado simulado meta de economia e configurações.
+A `main` tem a estrutura base com API 36, tema e navegação entre as 3 telas. A tela Início está pronta, com dados de exemplo. Passos 1 a 10 prontos: cadastro de despesas gravado no aparelho, leitura da conta por foto, PDF do mês e vídeo premiado simulado meta de economia e configurações.
 
 Os anúncios ainda são simulados, e a renda inicial é de exemplo.
 
@@ -38,7 +38,7 @@ Os anúncios ainda são simulados, e a renda inicial é de exemplo.
 - [x] 3. Nova Despesa: valor com teclado numérico próprio
 - [x] 4. Categorias em grade de 3 colunas: Aluguel, Luz, Água, Telefone, Internet, Gás, Mercado, Transporte, Saúde, Lazer, Roupas, Pet, Escola, Lanche, Outros
 - [x] 5. Pagamento (Cartão, Dinheiro, Pix), vencimento (Hoje, Amanhã, Dia 10, Dia 20 ou outro dia no calendário) e Salvar
-- [x] 6. Ler QR ou código de barras (leitura real: boleto, conta, Pix e nota)
+- [x] 6. Fotografar a conta: lê o valor e o vencimento (no lugar do QR)
 - [x] 7. PDF do mês: prévia grátis na tela
 - [x] 8. PDF: salvar, imprimir e compartilhar, cada um liberado por 1 vídeo por dia
 - [x] 9. Meta de economia: projeção de 3, 6, 12 e 24 meses, sem juros, liberada por vídeo
@@ -65,5 +65,5 @@ Os anúncios ainda são simulados, e a renda inicial é de exemplo.
 - Incluir política de privacidade e pedido de consentimento para anúncios.
 - A Play Store exige AAB para publicar app novo; o APK do passo 12 serve para teste.
 
-**Leitura de códigos**
-- Boleto traz valor e vencimento; conta de consumo em geral só o valor; QR Pix e de nota fiscal muitas vezes não trazem o valor.
+**Leitura por foto**
+- Pode errar em fotos tremidas, escuras ou em contas com muitos valores; por isso o app só preenche, sem salvar.

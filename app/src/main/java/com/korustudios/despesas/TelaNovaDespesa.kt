@@ -1,5 +1,7 @@
 package com.korustudios.despesas
 
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import java.time.format.DateTimeFormatter
 import java.time.ZoneOffset
 import java.time.Instant
@@ -9,8 +11,6 @@ import androidx.compose.material3.DatePickerDialog
 import androidx.compose.material3.DatePicker
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
-import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.withFrameNanos
 import java.time.LocalDate
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.runtime.remember
@@ -57,40 +57,38 @@ fun TelaNovaDespesa(aoVoltar: () -> Unit) {
     var pagamento by rememberSaveable { mutableStateOf("") }
     var vencimento by rememberSaveable { mutableStateOf("") }
     var jaPaguei by rememberSaveable { mutableStateOf(false) }
-    var lida by rememberSaveable { mutableStateOf("") }
+    var lendo by remember { mutableStateOf(false) }
     var salvo by remember { mutableStateOf(false) }
     var abrirCalendario by rememberSaveable { mutableStateOf(false) }
     val rolagem = rememberScrollState()
-    var irAoFim by rememberSaveable { mutableStateOf(false) }
-
-    // Quando o código traz tudo, mostra o pagamento e o botão Salvar.
-    LaunchedEffect(irAoFim) {
-        if (irAoFim) {
-            withFrameNanos { }
-            rolagem.animateScrollTo(rolagem.maxValue)
-            irAoFim = false
-        }
-    }
 
     fun avisar(texto: String) = Toast.makeText(contexto, texto, Toast.LENGTH_LONG).show()
 
-    fun preencher(codigo: String) {
-        val leitura = lerCodigo(codigo, LocalDate.now())
-        if (leitura == null) {
-            avisar("Código não reconhecido")
-            return
+    val camera = rememberLauncherForActivityResult(ActivityResultContracts.TakePicture()) { tirou ->
+        if (!tirou) {
+            apagarFoto(contexto)
+            return@rememberLauncherForActivityResult
         }
-        // O que o código não traz fica como a pessoa deixou.
-        val valor = leitura.centavos?.takeIf { it <= 999_999_999L }
-        if (valor != null) digitado = "%d,%02d".format(valor / 100, valor % 100)
-        if (leitura.categoria.isNotEmpty()) categoria = leitura.categoria
-        if (leitura.pagamento.isNotEmpty()) pagamento = leitura.pagamento
-        leitura.vencimento?.let { vencimento = it.toString() }
-        lida = leitura.descricao
-        irAoFim = valor != null && categoria.isNotEmpty()
-        avisar(
-            if (valor != null) "Valor preenchido. Confira e complete."
-            else "Este código não traz o valor. Digite o valor."
+        lendo = true
+        lerFoto(
+            contexto,
+            aoLer = { conta ->
+                lendo = false
+                conta.centavos?.let { digitado = "%d,%02d".format(it / 100, it % 100) }
+                conta.vencimento?.let { vencimento = it.toString() }
+                avisar(
+                    when {
+                        conta.centavos != null && conta.vencimento != null -> "Confira o valor e o vencimento."
+                        conta.centavos != null -> "Achei só o valor. Escolha o vencimento."
+                        conta.vencimento != null -> "Achei só o vencimento. Digite o valor."
+                        else -> "Não consegui ler. Tente outra foto, com boa luz."
+                    }
+                )
+            },
+            aoFalhar = {
+                lendo = false
+                avisar("Não foi possível ler a foto.")
+            }
         )
     }
 
@@ -102,15 +100,20 @@ fun TelaNovaDespesa(aoVoltar: () -> Unit) {
         TextButton(onClick = aoVoltar, modifier = Modifier.align(Alignment.Start)) { Text("Voltar") }
         Text("Nova Despesa", style = MaterialTheme.typography.titleLarge)
         Button(
+            enabled = !lendo,
             onClick = {
-                abrirLeitor(contexto, ::preencher) {
-                    avisar("Não foi possível abrir o leitor. Verifique a internet e tente de novo.")
-                }
+                runCatching { camera.launch(enderecoDaFoto(contexto)) }
+                    .onFailure { avisar("Não foi possível abrir a câmera.") }
             },
             modifier = Modifier.fillMaxWidth().height(56.dp)
-        ) { Text("📷 LER QR OU CÓDIGO DE BARRAS", style = MaterialTheme.typography.titleSmall) }
+        ) {
+            Text(
+                if (lendo) "Lendo a foto..." else "📷 FOTOGRAFAR CONTA",
+                style = MaterialTheme.typography.titleMedium
+            )
+        }
         Text(
-            "Boleto, conta, Pix ou nota - confira antes de salvar",
+            "Pega o valor e o vencimento - confira antes de salvar",
             style = MaterialTheme.typography.bodySmall
         )
         Text(
@@ -168,11 +171,10 @@ fun TelaNovaDespesa(aoVoltar: () -> Unit) {
                 } else {
                     salvo = true
                     val hoje = LocalDate.now()
-                    val descricao = lida.ifEmpty { categoria }
                     salvarDespesa(
                         contexto,
                         Despesa(
-                            descricao, categoria, centavos, pagamento,
+                            categoria, categoria, centavos, pagamento,
                             dataDeVencimento(vencimento, hoje), hoje, if (jaPaguei) hoje else null
                         )
                     )
