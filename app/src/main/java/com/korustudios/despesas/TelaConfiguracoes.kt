@@ -30,7 +30,8 @@ import androidx.compose.ui.unit.dp
 private const val PRIVACIDADE =
     "Suas despesas e sua renda ficam gravadas neste aparelho. Esta versão do app não as envia " +
         "para a Koru Studios. Se o backup do Android estiver ativado, elas podem ser incluídas nele. " +
-        "O PDF só sai do app quando você salva, imprime ou compartilha."
+        "O PDF só sai do app quando você salva, imprime ou compartilha. " +
+        "A leitura de códigos usa o leitor do Google Play Services."
 
 @Composable
 fun TelaConfiguracoes(aoVoltar: () -> Unit) {
