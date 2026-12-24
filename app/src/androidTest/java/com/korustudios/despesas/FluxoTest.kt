@@ -48,8 +48,7 @@ class FluxoTest {
         app.waitForIdle()
         Thread.sleep(3000)
         passo("leitor")
-        androidx.test.espresso.Espresso.pressBack()
-        app.waitForIdle()
+        rolaEToca("Voltar")
 
         // Conta do mês seguinte: marcar como paga e apagar
         toca("Nova Despesa", true)
