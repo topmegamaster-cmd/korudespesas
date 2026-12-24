@@ -52,12 +52,19 @@ class FluxoTest {
         naLista("Conta de Luz")
         passo("qr")
 
-        // Apagar
+        // A luz vence no mês seguinte: marcar como paga, depois apagar
+        naLista("Próximos meses")
+        naLista("Conta de Luz")
+        app.onNodeWithText("Conta de Luz").performClick()
+        toca("Marcar como paga")
+        app.waitForIdle()
+        naLista("Paga em")
+        naLista("Conta de Luz")
         app.onNodeWithText("Conta de Luz").performClick()
         toca("Apagar")
         app.waitForIdle()
         assertTrue("despesa apagada", !existe("Conta de Luz"))
-        passo("apagar")
+        passo("pagar e apagar")
 
         // PDF: um vídeo libera só o botão usado
         toca("PDF do Mês", true)
