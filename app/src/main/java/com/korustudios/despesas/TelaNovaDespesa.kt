@@ -50,13 +50,17 @@ private val teclas = listOf(
 )
 
 @Composable
-fun TelaNovaDespesa(aoVoltar: () -> Unit) {
+fun TelaNovaDespesa(editar: Int = -1, aoVoltar: () -> Unit) {
     val contexto = LocalContext.current
-    var digitado by rememberSaveable { mutableStateOf("") }
-    var categoria by rememberSaveable { mutableStateOf("") }
-    var pagamento by rememberSaveable { mutableStateOf("") }
-    var vencimento by rememberSaveable { mutableStateOf("") }
-    var jaPaguei by rememberSaveable { mutableStateOf(false) }
+    // Despesa sendo editada; nulo quando é uma nova.
+    val original = remember { despesaEm(contexto, editar) }
+    var digitado by rememberSaveable {
+        mutableStateOf(original?.let { "%d,%02d".format(it.centavos / 100, it.centavos % 100) } ?: "")
+    }
+    var categoria by rememberSaveable { mutableStateOf(original?.categoria ?: "") }
+    var pagamento by rememberSaveable { mutableStateOf(original?.pagamento ?: "") }
+    var vencimento by rememberSaveable { mutableStateOf(original?.vencimento?.toString() ?: "") }
+    var jaPaguei by rememberSaveable { mutableStateOf(original?.pagaEm != null) }
     var lendo by remember { mutableStateOf(false) }
     var salvo by remember { mutableStateOf(false) }
     var abrirCalendario by rememberSaveable { mutableStateOf(false) }
@@ -98,7 +102,7 @@ fun TelaNovaDespesa(aoVoltar: () -> Unit) {
         verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
         TextButton(onClick = aoVoltar, modifier = Modifier.align(Alignment.Start)) { Text("Voltar") }
-        Text("Nova Despesa", style = MaterialTheme.typography.titleLarge)
+        Text(if (original == null) "Nova Despesa" else "Editar Despesa", style = MaterialTheme.typography.titleLarge)
         Button(
             enabled = !lendo,
             onClick = {
@@ -171,18 +175,24 @@ fun TelaNovaDespesa(aoVoltar: () -> Unit) {
                 } else {
                     salvo = true
                     val hoje = LocalDate.now()
-                    salvarDespesa(
-                        contexto,
-                        Despesa(
-                            categoria, categoria, centavos, pagamento,
-                            dataDeVencimento(vencimento, hoje), hoje, if (jaPaguei) hoje else null
-                        )
+                    // Ao editar, mantém a data do lançamento, a do pagamento e a descrição.
+                    val nova = Despesa(
+                        if (original?.categoria == categoria) original.descricao else categoria,
+                        categoria, centavos, pagamento,
+                        dataDeVencimento(vencimento, hoje), original?.criada ?: hoje,
+                        if (jaPaguei) original?.pagaEm ?: hoje else null
                     )
-                    Toast.makeText(contexto, "Despesa salva!", Toast.LENGTH_SHORT).show()
+                    if (original == null) salvarDespesa(contexto, nova)
+                    else atualizarDespesa(contexto, editar, nova)
+                    Toast.makeText(
+                        contexto,
+                        if (original == null) "Despesa salva!" else "Despesa atualizada!",
+                        Toast.LENGTH_SHORT
+                    ).show()
                     aoVoltar()
                 }
             }
-        ) { Text("Salvar Despesa ✓", style = MaterialTheme.typography.titleMedium) }
+        ) { Text(if (original == null) "Salvar Despesa ✓" else "Salvar alterações ✓", style = MaterialTheme.typography.titleMedium) }
     }
 
     if (abrirCalendario) {

@@ -113,6 +113,18 @@ fun salvarDespesa(contexto: Context, despesa: Despesa) =
 fun excluirDespesa(contexto: Context, despesa: Despesa) =
     gravar(contexto, carregarTodas(contexto) - despesa)
 
+/** Posição na lista gravada, usada para editar. Devolve -1 se não existir. */
+fun posicaoDe(contexto: Context, despesa: Despesa): Int = carregarTodas(contexto).indexOf(despesa)
+
+fun despesaEm(contexto: Context, posicao: Int): Despesa? = carregarTodas(contexto).getOrNull(posicao)
+
+fun atualizarDespesa(contexto: Context, posicao: Int, despesa: Despesa) {
+    val todas = carregarTodas(contexto).toMutableList()
+    if (posicao !in todas.indices) return
+    todas[posicao] = despesa
+    gravar(contexto, todas)
+}
+
 fun rendaMensal(contexto: Context): Long = preferencias(contexto).getLong("renda", RENDA_EXEMPLO)
 
 fun salvarRenda(contexto: Context, centavos: Long) =
