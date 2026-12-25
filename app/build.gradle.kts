@@ -13,6 +13,16 @@ android {
         versionCode = 1
         versionName = "0.1"
     }
+    // Chave fixa do APK de teste, fora do repositório. Sem ela, vale a chave padrão da máquina.
+    val chaveTeste = System.getenv("CHAVE_TESTE_ARQUIVO")
+    if (chaveTeste != null) {
+        signingConfigs.getByName("debug") {
+            storeFile = file(chaveTeste)
+            storePassword = "android"
+            keyAlias = "androiddebugkey"
+            keyPassword = "android"
+        }
+    }
     buildFeatures { compose = true }
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17

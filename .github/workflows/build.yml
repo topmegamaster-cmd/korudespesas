@@ -12,8 +12,20 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: 8.11.1
+      - name: Preparar a chave de teste
+        env:
+          CHAVE_TESTE: ${{ secrets.CHAVE_TESTE }}
+        run: |
+          if [ -n "$CHAVE_TESTE" ]; then
+            printf '%s' "$CHAVE_TESTE" | tr -d '[:space:]' | base64 -d > "$RUNNER_TEMP/teste.keystore"
+            echo "CHAVE_TESTE_ARQUIVO=$RUNNER_TEMP/teste.keystore" >> "$GITHUB_ENV"
+          else
+            echo "::warning::Segredo CHAVE_TESTE ausente: este APK não atualiza o anterior."
+          fi
       - run: gradle compileDebugKotlin processDebugResources testDebugUnitTest assembleDebug --stacktrace
       - uses: actions/upload-artifact@v4
         with:
           name: koru-despesas-teste
           path: app/build/outputs/apk/debug/app-debug.apk
+      - name: Conferir a assinatura
+        run: $ANDROID_HOME/build-tools/35.0.0/apksigner verify --print-certs app/build/outputs/apk/debug/app-debug.apk | grep SHA-256
