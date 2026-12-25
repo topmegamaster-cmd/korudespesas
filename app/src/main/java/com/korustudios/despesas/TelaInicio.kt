@@ -42,7 +42,7 @@ import androidx.compose.ui.unit.dp
 import kotlin.math.roundToInt
 
 @Composable
-fun TelaInicio(aoCriarDespesa: () -> Unit, aoAbrirConfiguracoes: () -> Unit, aoAbrirPdf: () -> Unit, aoAbrirMeta: () -> Unit) {
+fun TelaInicio(aoCriarDespesa: () -> Unit, aoAbrirConfiguracoes: () -> Unit, aoAbrirPdf: () -> Unit, aoAbrirMeta: () -> Unit, aoEditar: (Int) -> Unit) {
     val contexto = LocalContext.current
     // Mês escolhido, como "AAAA-MM".
     var mesEscolhido by rememberSaveable { mutableStateOf(YearMonth.now().toString()) }
@@ -134,7 +134,7 @@ fun TelaInicio(aoCriarDespesa: () -> Unit, aoAbrirConfiguracoes: () -> Unit, aoA
                 Text(
                     if (!atual && despesas.isEmpty()) "Nenhuma despesa neste mês"
                     else if (atual && despesas.isEmpty() && futuras.isEmpty()) "Nenhuma despesa ainda"
-                    else "Toque em uma despesa para marcar como paga ou apagar",
+                    else "Toque em uma despesa para pagar, editar ou apagar",
                     style = MaterialTheme.typography.bodySmall
                 )
             }
@@ -163,22 +163,33 @@ fun TelaInicio(aoCriarDespesa: () -> Unit, aoAbrirConfiguracoes: () -> Unit, aoA
         AlertDialog(
             onDismissRequest = { escolhida = null },
             title = { Text(despesa.descricao) },
-            text = { Text(reaisDe(despesa.centavos)) },
-            confirmButton = {
-                TextButton(onClick = {
-                    alternarPagamento(contexto, despesa)
-                    atualizar()
-                }) { Text(if (despesa.pagaEm == null) "Marcar como paga" else "Desfazer pagamento") }
-            },
-            dismissButton = {
-                Row {
-                    TextButton(onClick = {
-                        excluirDespesa(contexto, despesa)
-                        atualizar()
-                    }) { Text("Apagar", color = MaterialTheme.colorScheme.error) }
-                    TextButton(onClick = { escolhida = null }) { Text("Cancelar") }
+            text = {
+                Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                    Text(reaisDe(despesa.centavos), style = MaterialTheme.typography.titleLarge)
+                    Spacer(Modifier.height(12.dp))
+                    Button(
+                        onClick = {
+                            alternarPagamento(contexto, despesa)
+                            atualizar()
+                        },
+                        modifier = Modifier.fillMaxWidth()
+                    ) { Text(if (despesa.pagaEm == null) "Marcar como paga" else "Desfazer pagamento") }
+                    OutlinedButton(
+                        onClick = {
+                            escolhida = null
+                            aoEditar(posicaoDe(contexto, despesa))
+                        },
+                        modifier = Modifier.fillMaxWidth()
+                    ) { Text("Editar") }
+                    TextButton(
+                        onClick = {
+                            excluirDespesa(contexto, despesa)
+                            atualizar()
+                        }
+                    ) { Text("Apagar", color = MaterialTheme.colorScheme.error) }
                 }
-            }
+            },
+            confirmButton = { TextButton(onClick = { escolhida = null }) { Text("Cancelar") } }
         )
     }
 }

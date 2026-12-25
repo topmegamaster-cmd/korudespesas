@@ -137,4 +137,23 @@ class FluxoTest {
         assertTrue("voltou ao mês atual", !existe("Conta antiga"))
         excluirDados(app.activity)
     }
+
+    @Test fun editarDespesa() {
+        excluirDados(app.activity)
+        val hoje = LocalDate.now()
+        salvarDespesa(app.activity, Despesa("Nota antiga", "Mercado", 1000, "Pix", hoje, hoje))
+        app.activityRule.scenario.recreate()
+        naLista("Nota antiga")
+        app.onNodeWithText("Nota antiga").performClick()
+        toca("Editar")
+        app.waitForIdle()
+        assertTrue(existe("Editar Despesa"))
+        toca("⌫"); toca("⌫"); toca("⌫"); toca("⌫"); toca("⌫")
+        toca("7")
+        rolaEToca("Salvar alterações", true)
+        app.waitForIdle()
+        val depois = despesasDoMes(app.activity)
+        org.junit.Assert.assertEquals(listOf(Despesa("Nota antiga", "Mercado", 700, "Pix", hoje, hoje)), depois)
+        excluirDados(app.activity)
+    }
 }

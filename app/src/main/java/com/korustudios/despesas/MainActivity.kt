@@ -30,10 +30,15 @@ fun App() {
                     aoCriarDespesa = { nav.navigate("NovaDespesa") { launchSingleTop = true } },
                     aoAbrirConfiguracoes = { nav.navigate("Configuracoes") { launchSingleTop = true } },
                     aoAbrirPdf = { nav.navigate("PdfDoMes") { launchSingleTop = true } },
-                    aoAbrirMeta = { nav.navigate("Meta") { launchSingleTop = true } }
+                    aoAbrirMeta = { nav.navigate("Meta") { launchSingleTop = true } },
+                    aoEditar = { nav.navigate("Editar/$it") { launchSingleTop = true } }
                 )
             }
             composable("NovaDespesa") { TelaNovaDespesa { nav.popBackStack("Inicio", false) } }
+            composable("Editar/{posicao}") { entrada ->
+                val posicao = entrada.arguments?.getString("posicao")?.toIntOrNull() ?: -1
+                TelaNovaDespesa(editar = posicao) { nav.popBackStack("Inicio", false) }
+            }
             composable("PdfDoMes") { TelaPdf { nav.popBackStack("Inicio", false) } }
             composable("Meta") { TelaMeta { nav.popBackStack("Inicio", false) } }
             composable("Configuracoes") { TelaConfiguracoes { nav.popBackStack("Inicio", false) } }

@@ -33,6 +33,8 @@ Os anúncios ainda são simulados, e a renda inicial é de exemplo.
 
 Na tela Início, as setas ◀ ▶ mostram os meses anteriores.
 
+Tocando em uma despesa dá para marcar como paga, editar ou apagar.
+
 ## Roteiro
 
 - [x] 1. Criar o projeto (estrutura base)
@@ -56,7 +58,6 @@ Na tela Início, as setas ◀ ▶ mostram os meses anteriores.
 - **Campo de descrição:** o PDF tem essa coluna, mas nenhuma tela a preenche.
 
 **Uso no dia a dia**
-- Editar despesas (já é possível apagar).
 - Gerar o PDF de meses anteriores.
 - Botões no Início para PDF do Mês, Meta de Economia e Configurações.
 - Pedir confirmação em "Excluir meus dados".
