@@ -1,5 +1,8 @@
 package com.korustudios.despesas
 
+import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.foundation.text.KeyboardOptions
 import java.util.Locale
 import java.time.format.DateTimeFormatter
 import java.time.YearMonth
@@ -66,7 +69,8 @@ fun TelaInicio(aoCriarDespesa: () -> Unit, aoAbrirConfiguracoes: () -> Unit, aoA
     }
     val total = despesas.sumOf { it.centavos }
     val pago = despesas.filter { it.pagaEm != null }.sumOf { it.centavos }
-    val renda = remember { rendaMensal(contexto) }
+    var renda by remember { mutableStateOf(rendaMensal(contexto)) }
+    var editandoRenda by rememberSaveable { mutableStateOf(false) }
     val usado = if (renda > 0) total.toFloat() / renda else 0f
 
     Column(Modifier.fillMaxSize().padding(horizontal = 16.dp)) {
@@ -111,19 +115,27 @@ fun TelaInicio(aoCriarDespesa: () -> Unit, aoAbrirConfiguracoes: () -> Unit, aoA
                     ) { Text("▶") }
                 }
             }
-            if (atual) item { Resumo("Renda do mês", renda, MaterialTheme.colorScheme.primary) }
+            if (atual) item {
+                Resumo(
+                    "Renda do mês", renda.takeIf { it > 0 }, MaterialTheme.colorScheme.primary,
+                    if (renda > 0) "Toque para alterar" else "Toque para informar",
+                    aoTocar = { editandoRenda = true }
+                )
+            }
             item {
                 Resumo(
                     "Total de despesas", total, MaterialTheme.colorScheme.secondary,
                     "Pago: ${reaisDe(pago)}  •  A pagar: ${reaisDe(total - pago)}"
                 )
             }
-            if (atual) item { Resumo("Sobrou", renda - total, MaterialTheme.colorScheme.tertiary) }
+            if (atual) item {
+                Resumo("Sobrou", (renda - total).takeIf { renda > 0 }, MaterialTheme.colorScheme.tertiary)
+            }
             if (atual) item {
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     Text(
                         if (renda > 0) "${(usado * 100).roundToInt()}% da renda usada neste mês"
-                        else "Informe sua renda em Ajustes"
+                        else "Toque em Renda do mês para informar"
                     )
                     LinearProgressIndicator(
                         progress = { usado.coerceIn(0f, 1f) },
@@ -160,6 +172,18 @@ fun TelaInicio(aoCriarDespesa: () -> Unit, aoAbrirConfiguracoes: () -> Unit, aoA
         // Espaço para ninguém tocar no anúncio sem querer.
         Spacer(Modifier.height(16.dp))
         Banner()
+    }
+
+    if (editandoRenda) {
+        EditarRenda(
+            atual = renda,
+            aoSalvar = {
+                salvarRenda(contexto, it)
+                renda = it
+                editandoRenda = false
+            },
+            aoFechar = { editandoRenda = false }
+        )
     }
 
     escolhida?.let { despesa ->
@@ -234,12 +258,48 @@ private fun LinhaDespesa(despesa: Despesa, hoje: LocalDate, repete: Boolean, aoT
 }
 
 @Composable
-private fun Resumo(titulo: String, centavos: Long, cor: Color, detalhe: String? = null) =
-    Card(Modifier.fillMaxWidth()) {
+private fun EditarRenda(atual: Long, aoSalvar: (Long) -> Unit, aoFechar: () -> Unit) {
+    var texto by rememberSaveable {
+        mutableStateOf(if (atual == 0L) "" else "%d,%02d".format(atual / 100, atual % 100))
+    }
+    // Campo vazio apaga a renda.
+    val centavos = if (texto.isBlank()) 0L else lerRenda(texto)
+    AlertDialog(
+        onDismissRequest = aoFechar,
+        title = { Text("Renda mensal") },
+        text = {
+            OutlinedTextField(
+                value = texto,
+                onValueChange = { texto = it },
+                prefix = { Text("R$ ") },
+                isError = centavos == null,
+                supportingText = { if (centavos == null) Text("Digite um valor como 3000 ou 3000,50") },
+                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
+                singleLine = true,
+                modifier = Modifier.fillMaxWidth()
+            )
+        },
+        confirmButton = {
+            TextButton(enabled = centavos != null, onClick = { centavos?.let(aoSalvar) }) { Text("Salvar") }
+        },
+        dismissButton = { TextButton(onClick = aoFechar) { Text("Cancelar") } }
+    )
+}
+
+/** Cartão de valor; com valor nulo, o campo fica vazio. */
+@Composable
+private fun Resumo(
+    titulo: String,
+    centavos: Long?,
+    cor: Color,
+    detalhe: String? = null,
+    aoTocar: (() -> Unit)? = null
+) =
+    Card(Modifier.fillMaxWidth().then(if (aoTocar != null) Modifier.clickable(onClick = aoTocar) else Modifier)) {
         Column(Modifier.padding(16.dp)) {
             Text(titulo, style = MaterialTheme.typography.labelLarge)
             Text(
-                reaisDe(centavos),
+                centavos?.let(::reaisDe) ?: "—",
                 style = MaterialTheme.typography.headlineSmall,
                 fontWeight = FontWeight.Bold,
                 color = cor

@@ -6,7 +6,7 @@ App Android para controlar as despesas do mês, por **Koru Studios**.
 
 A `main` tem a estrutura base com API 36, tema e navegação entre as 3 telas. A tela Início está pronta, com dados de exemplo. Passos 1 a 10 prontos: cadastro de despesas gravado no aparelho, leitura da conta por foto, PDF do mês e vídeo premiado simulado meta de economia e configurações.
 
-Os anúncios são do AdMob (IDs de teste no APK de teste, IDs da Koru Studios só na versão da loja), e a renda inicial é de exemplo.
+Os anúncios são do AdMob (IDs de teste no APK de teste, IDs da Koru Studios só na versão da loja), e a renda começa vazia: toque em Renda do mês para informar.
 
 ## Tecnologia
 

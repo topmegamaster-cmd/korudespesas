@@ -35,9 +35,6 @@ fun mesDaDespesa(despesa: Despesa, hoje: LocalDate): YearMonth =
     despesa.pagaEm?.let { YearMonth.from(it) }
         ?: maxOf(YearMonth.from(despesa.vencimento), YearMonth.from(hoje))
 
-// Renda de exemplo até a pessoa informar a dela em Configurações.
-const val RENDA_EXEMPLO = 300_000L
-
 /** "Hoje", "Amanhã", "Dia N" ou uma data "AAAA-MM-DD" do calendário. Se o dia N já passou, vale o do mês seguinte. */
 fun dataDeVencimento(opcao: String, hoje: LocalDate): LocalDate = when (opcao) {
     "Hoje" -> hoje
@@ -204,7 +201,7 @@ fun salvarDespesa(contexto: Context, despesa: Despesa, repete: Boolean = false, 
     carregarTodas(contexto)
 }
 
-fun rendaMensal(contexto: Context): Long = preferencias(contexto).getLong("renda", RENDA_EXEMPLO)
+fun rendaMensal(contexto: Context): Long = preferencias(contexto).getLong("renda", 0L)
 
 fun salvarRenda(contexto: Context, centavos: Long) =
     preferencias(contexto).edit().putLong("renda", centavos).apply()
