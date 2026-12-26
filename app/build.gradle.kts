@@ -23,7 +23,23 @@ android {
             keyPassword = "android"
         }
     }
-    buildFeatures { compose = true }
+    // Testes usam os IDs de teste do Google; só a versão da loja usa os da Koru Studios.
+    buildTypes {
+        fun ids(tipo: com.android.build.api.dsl.ApplicationBuildType, app: String, banner: String, cheia: String, premiado: String) {
+            tipo.manifestPlaceholders["admobApp"] = app
+            tipo.buildConfigField("String", "ANUNCIO_BANNER", "\"$banner\"")
+            tipo.buildConfigField("String", "ANUNCIO_TELA_CHEIA", "\"$cheia\"")
+            tipo.buildConfigField("String", "ANUNCIO_PREMIADO", "\"$premiado\"")
+        }
+        val teste = "ca-app-pub-3940256099942544"
+        ids(getByName("debug"), "$teste~3347511713", "$teste/9214589741", "$teste/1033173712", "$teste/5224354917")
+        val koru = "ca-app-pub-7025728482642148"
+        ids(getByName("release"), "$koru~1012073882", "$koru/4775224927", "$koru/2853795286", "$koru/5933228070")
+    }
+    buildFeatures {
+        compose = true
+        buildConfig = true
+    }
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17
         targetCompatibility = JavaVersion.VERSION_17
@@ -37,5 +53,7 @@ dependencies {
     implementation("androidx.navigation:navigation-compose:2.8.5")
     implementation("androidx.core:core-ktx:1.15.0")
     implementation("com.google.mlkit:text-recognition:16.0.1")
+    implementation("com.google.android.gms:play-services-ads:25.4.0")
+    implementation("com.google.android.ump:user-messaging-platform:3.2.0")
     testImplementation("junit:junit:4.13.2")
 }

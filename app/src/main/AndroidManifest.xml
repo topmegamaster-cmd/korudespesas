@@ -4,6 +4,9 @@
         android:icon="@mipmap/icone"
         android:label="Koru Despesas"
         android:theme="@style/Theme.Koru">
+        <meta-data
+            android:name="com.google.android.gms.ads.APPLICATION_ID"
+            android:value="${admobApp}" />
         <activity android:name=".MainActivity" android:exported="true">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />

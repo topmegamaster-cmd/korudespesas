@@ -1,5 +1,6 @@
 package com.korustudios.despesas
 
+import android.app.Activity
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import java.time.format.DateTimeFormatter
@@ -192,6 +193,7 @@ fun TelaNovaDespesa(editar: Int = -1, aoVoltar: () -> Unit) {
                         if (jaPaguei) original?.pagaEm ?: hoje else null
                     )
                     salvarDespesa(contexto, nova, repete, if (original == null) -1 else editar)
+                    if (original == null) (contexto as? Activity)?.let(Anuncios::aposSalvar)
                     Toast.makeText(
                         contexto,
                         if (original == null) "Despesa salva!" else "Despesa atualizada!",

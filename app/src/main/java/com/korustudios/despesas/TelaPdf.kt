@@ -1,5 +1,6 @@
 package com.korustudios.despesas
 
+import android.app.Activity
 import java.time.YearMonth
 import java.time.LocalDate
 import android.widget.Toast
@@ -13,19 +14,15 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.HorizontalDivider
-import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -35,17 +32,12 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import kotlinx.coroutines.delay
-
-// Trocar pelo ID do anúncio premiado quando o AdMob for integrado.
-const val PLACEHOLDER_ADMOB = "PLACEHOLDER_ADMOB"
 
 @Composable
 fun TelaPdf(mes: YearMonth, aoVoltar: () -> Unit) {
     val contexto = LocalContext.current
     val despesas = remember { despesasDoMes(contexto, mes) }
     var mostrar by rememberSaveable { mutableStateOf(false) }
-    var pedindoVideo by rememberSaveable { mutableStateOf("") }
     var liberados by remember {
         mutableStateOf(listOf("Salvar", "Imprimir", "Compartilhar").filter { liberadoHoje(contexto, it) }.toSet())
     }
@@ -104,7 +96,13 @@ fun TelaPdf(mes: YearMonth, aoVoltar: () -> Unit) {
                 OutlinedButton(
                     onClick = {
                         // Confere a data de novo: a liberação vale só no dia.
-                        if (liberadoHoje(contexto, acao)) executar(acao) else pedindoVideo = acao
+                        if (liberadoHoje(contexto, acao)) executar(acao)
+                        else (contexto as? Activity)?.let { tela ->
+                            Anuncios.mostrarPremiado(tela) {
+                                liberarHoje(contexto, acao)
+                                liberados = liberados + acao
+                            }
+                        }
                     },
                     modifier = Modifier.fillMaxWidth()
                 ) {
@@ -112,17 +110,6 @@ fun TelaPdf(mes: YearMonth, aoVoltar: () -> Unit) {
                 }
             }
         }
-    }
-
-    if (pedindoVideo.isNotEmpty()) {
-        VideoSimulado(
-            aoLiberar = {
-                liberarHoje(contexto, pedindoVideo)
-                liberados = liberados + pedindoVideo
-                pedindoVideo = ""
-            },
-            aoCancelar = { pedindoVideo = "" }
-        )
     }
 }
 
@@ -137,24 +124,4 @@ private fun LinhaTabela(a: String, b: String, c: String, s: String, d: String, t
         Text(s, Modifier.weight(0.3f), style = estilo)
         Text(d, Modifier.weight(1.1f), style = estilo, fontWeight = peso)
     }
-}
-
-@Composable
-fun VideoSimulado(aoLiberar: () -> Unit, aoCancelar: () -> Unit) {
-    var progresso by remember { mutableFloatStateOf(0f) }
-    LaunchedEffect(Unit) {
-        repeat(50) {
-            delay(100)
-            progresso = (it + 1) / 50f
-        }
-    }
-    AlertDialog(
-        onDismissRequest = aoCancelar,
-        title = { Text("🎬 Anúncio Premiado - Assistindo vídeo...") },
-        text = { LinearProgressIndicator(progress = { progresso }, modifier = Modifier.fillMaxWidth()) },
-        confirmButton = {
-            Button(onClick = aoLiberar, enabled = progresso >= 1f) { Text("Fechar e Liberar") }
-        },
-        dismissButton = { TextButton(onClick = aoCancelar) { Text("Cancelar") } }
-    )
 }
