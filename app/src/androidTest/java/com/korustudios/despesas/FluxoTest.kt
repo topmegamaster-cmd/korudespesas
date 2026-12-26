@@ -156,4 +156,36 @@ class FluxoTest {
         org.junit.Assert.assertEquals(listOf(Despesa("Nota antiga", "Mercado", 700, "Pix", hoje, hoje)), depois)
         excluirDados(app.activity)
     }
+
+    @Test fun contaQueRepeteEPdfDoMesAnterior() {
+        excluirDados(app.activity)
+        app.activityRule.scenario.recreate()
+        toca("Nova Despesa", true)
+        toca("9")
+        rolaEToca("Internet", true)
+        rolaEToca("⚡ Pix")
+        rolaEToca("Hoje")
+        rolaEToca("Repete todo mês", true)
+        rolaEToca("Salvar Despesa", true)
+        app.waitForIdle()
+        org.junit.Assert.assertEquals(1, despesasDoMes(app.activity).size)
+        org.junit.Assert.assertEquals(1, despesasFuturas(app.activity).size)
+        // Editar o valor vale também para o mês seguinte
+        val atual = despesasDoMes(app.activity).single()
+        salvarDespesa(app.activity, atual.copy(centavos = 1500), true, posicaoDe(app.activity, atual))
+        org.junit.Assert.assertEquals(1500L, despesasFuturas(app.activity).single().centavos)
+        org.junit.Assert.assertEquals(1, despesasFuturas(app.activity).size)
+        pararRepeticao(app.activity, despesasDoMes(app.activity).single())
+        org.junit.Assert.assertEquals(0, despesasFuturas(app.activity).size)
+        org.junit.Assert.assertEquals(1, despesasDoMes(app.activity).size)
+
+        app.activityRule.scenario.recreate()
+        app.onNodeWithContentDescription("Mês anterior").performClick()
+        toca("PDF do Mês", true)
+        app.waitForIdle()
+        assertTrue(existe("PDF - "))
+        toca("Ver PDF na tela", true)
+        assertTrue(existe("Total: "))
+        excluirDados(app.activity)
+    }
 }

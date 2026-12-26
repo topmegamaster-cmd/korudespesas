@@ -1,5 +1,6 @@
 package com.korustudios.despesas
 
+import java.time.YearMonth
 import java.time.LocalDate
 import android.content.Context
 import android.content.Intent
@@ -24,7 +25,7 @@ const val NOME_PDF = "koru-despesas.pdf"
 const val RODAPE = "Feito com Koru Despesas • Koru Studios"
 val DIA_MES: DateTimeFormatter = DateTimeFormatter.ofPattern("dd/MM")
 
-fun escreverPdf(despesas: List<Despesa>, saida: OutputStream) {
+fun escreverPdf(despesas: List<Despesa>, saida: OutputStream, mes: YearMonth = YearMonth.now()) {
     val documento = PdfDocument()
     val normal = Paint().apply { textSize = 11f }
     val negrito = Paint(normal).apply { typeface = Typeface.DEFAULT_BOLD }
@@ -42,7 +43,7 @@ fun escreverPdf(despesas: List<Despesa>, saida: OutputStream) {
             tela.drawText(s, 390f, y, tinta)
             tela.drawText(d, 465f, y, tinta)
         }
-        tela.drawText("Despesas do mês", 40f, 50f, titulo)
+        tela.drawText("Despesas - ${nomeDoMes(mes)}", 40f, 50f, titulo)
         linha(85f, "Categoria", "Descrição", "Vencimento", "Situação", "Valor", negrito)
         var y = 105f
         linhas.forEach {
@@ -53,7 +54,7 @@ fun escreverPdf(despesas: List<Despesa>, saida: OutputStream) {
             y += 19f
         }
         if (indice == paginas.lastIndex) {
-            tela.drawText("Total do mês: ${reaisDe(despesas.sumOf { it.centavos })}", 40f, y + 14f, negrito)
+            tela.drawText("Total: ${reaisDe(despesas.sumOf { it.centavos })}", 40f, y + 14f, negrito)
         }
         tela.drawText(RODAPE, 40f, 815f, normal)
         documento.finishPage(pagina)
@@ -65,9 +66,9 @@ fun escreverPdf(despesas: List<Despesa>, saida: OutputStream) {
     }
 }
 
-fun compartilharPdf(contexto: Context, despesas: List<Despesa>) {
+fun compartilharPdf(contexto: Context, despesas: List<Despesa>, mes: YearMonth) {
     val arquivo = File(contexto.cacheDir, NOME_PDF)
-    arquivo.outputStream().use { escreverPdf(despesas, it) }
+    arquivo.outputStream().use { escreverPdf(despesas, it, mes) }
     val endereco = FileProvider.getUriForFile(contexto, "${contexto.packageName}.arquivos", arquivo)
     val envio = Intent(Intent.ACTION_SEND)
         .setType("application/pdf")
@@ -76,7 +77,7 @@ fun compartilharPdf(contexto: Context, despesas: List<Despesa>) {
     contexto.startActivity(Intent.createChooser(envio, "Compartilhar PDF"))
 }
 
-fun imprimirPdf(contexto: Context, despesas: List<Despesa>) {
+fun imprimirPdf(contexto: Context, despesas: List<Despesa>, mes: YearMonth) {
     val adaptador = object : PrintDocumentAdapter() {
         override fun onLayout(
             antigos: PrintAttributes?, novos: PrintAttributes, cancelar: CancellationSignal?,
@@ -92,7 +93,7 @@ fun imprimirPdf(contexto: Context, despesas: List<Despesa>) {
             cancelar: CancellationSignal?, resposta: WriteResultCallback
         ) {
             try {
-                FileOutputStream(destino.fileDescriptor).use { escreverPdf(despesas, it) }
+                FileOutputStream(destino.fileDescriptor).use { escreverPdf(despesas, it, mes) }
                 resposta.onWriteFinished(arrayOf(PageRange.ALL_PAGES))
             } catch (erro: Exception) {
                 resposta.onWriteFailed(erro.message)

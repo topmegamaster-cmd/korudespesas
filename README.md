@@ -35,6 +35,8 @@ Na tela Início, as setas ◀ ▶ mostram os meses anteriores.
 
 Tocando em uma despesa dá para marcar como paga, editar ou apagar.
 
+Contas marcadas com 🔁 repetem todo mês. O PDF pode ser gerado para o mês que estiver na tela.
+
 ## Roteiro
 
 - [x] 1. Criar o projeto (estrutura base)
@@ -58,7 +60,6 @@ Tocando em uma despesa dá para marcar como paga, editar ou apagar.
 - **Campo de descrição:** o PDF tem essa coluna, mas nenhuma tela a preenche.
 
 **Uso no dia a dia**
-- Gerar o PDF de meses anteriores.
 - Botões no Início para PDF do Mês, Meta de Economia e Configurações.
 - Pedir confirmação em "Excluir meus dados".
 

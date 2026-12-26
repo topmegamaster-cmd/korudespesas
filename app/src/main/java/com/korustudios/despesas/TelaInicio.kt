@@ -42,7 +42,7 @@ import androidx.compose.ui.unit.dp
 import kotlin.math.roundToInt
 
 @Composable
-fun TelaInicio(aoCriarDespesa: () -> Unit, aoAbrirConfiguracoes: () -> Unit, aoAbrirPdf: () -> Unit, aoAbrirMeta: () -> Unit, aoEditar: (Int) -> Unit) {
+fun TelaInicio(aoCriarDespesa: () -> Unit, aoAbrirConfiguracoes: () -> Unit, aoAbrirPdf: (String) -> Unit, aoAbrirMeta: () -> Unit, aoEditar: (Int) -> Unit) {
     val contexto = LocalContext.current
     // Mês escolhido, como "AAAA-MM".
     var mesEscolhido by rememberSaveable { mutableStateOf(YearMonth.now().toString()) }
@@ -50,6 +50,7 @@ fun TelaInicio(aoCriarDespesa: () -> Unit, aoAbrirConfiguracoes: () -> Unit, aoA
     val atual = mes == YearMonth.now()
     var despesas by remember { mutableStateOf(despesasDoMes(contexto, mes).asReversed()) }
     val primeiro = remember { primeiroMes(contexto) }
+    var repetidas by remember { mutableStateOf(seriesAtivas(contexto)) }
     fun mudarMes(novo: YearMonth) {
         mesEscolhido = novo.toString()
         despesas = despesasDoMes(contexto, novo).asReversed()
@@ -60,6 +61,7 @@ fun TelaInicio(aoCriarDespesa: () -> Unit, aoAbrirConfiguracoes: () -> Unit, aoA
     fun atualizar() {
         despesas = despesasDoMes(contexto, mes).asReversed()
         futuras = despesasFuturas(contexto)
+        repetidas = seriesAtivas(contexto)
         escolhida = null
     }
     val total = despesas.sumOf { it.centavos }
@@ -138,16 +140,15 @@ fun TelaInicio(aoCriarDespesa: () -> Unit, aoAbrirConfiguracoes: () -> Unit, aoA
                     style = MaterialTheme.typography.bodySmall
                 )
             }
-            items(despesas) { despesa -> LinhaDespesa(despesa, hoje) { escolhida = despesa } }
+            items(despesas) { despesa -> LinhaDespesa(despesa, hoje, despesa.serie in repetidas) { escolhida = despesa } }
             if (atual && futuras.isNotEmpty()) {
                 item { Text("Próximos meses", style = MaterialTheme.typography.titleMedium) }
-                items(futuras) { despesa -> LinhaDespesa(despesa, hoje) { escolhida = despesa } }
+                items(futuras) { despesa -> LinhaDespesa(despesa, hoje, despesa.serie in repetidas) { escolhida = despesa } }
             }
         }
         Spacer(Modifier.height(12.dp))
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            // O PDF é sempre do mês atual.
-            OutlinedButton(onClick = aoAbrirPdf, enabled = atual, modifier = Modifier.weight(1f)) {
+            OutlinedButton(onClick = { aoAbrirPdf(mesEscolhido) }, modifier = Modifier.weight(1f)) {
                 Text("📄 PDF do Mês")
             }
             OutlinedButton(onClick = aoAbrirMeta, modifier = Modifier.weight(1f)) { Text("🎯 Meta") }
@@ -181,6 +182,14 @@ fun TelaInicio(aoCriarDespesa: () -> Unit, aoAbrirConfiguracoes: () -> Unit, aoA
                         },
                         modifier = Modifier.fillMaxWidth()
                     ) { Text("Editar") }
+                    if (despesa.serie in repetidas) {
+                        TextButton(
+                            onClick = {
+                                pararRepeticao(contexto, despesa)
+                                atualizar()
+                            }
+                        ) { Text("Parar de repetir") }
+                    }
                     TextButton(
                         onClick = {
                             excluirDespesa(contexto, despesa)
@@ -195,7 +204,7 @@ fun TelaInicio(aoCriarDespesa: () -> Unit, aoAbrirConfiguracoes: () -> Unit, aoA
 }
 
 @Composable
-private fun LinhaDespesa(despesa: Despesa, hoje: LocalDate, aoTocar: () -> Unit) {
+private fun LinhaDespesa(despesa: Despesa, hoje: LocalDate, repete: Boolean, aoTocar: () -> Unit) {
     val estado = situacao(despesa, hoje)
     val data = when (estado) {
         Situacao.PAGA -> "Paga em ${despesa.pagaEm?.format(DIA_MES)}"
@@ -210,7 +219,7 @@ private fun LinhaDespesa(despesa: Despesa, hoje: LocalDate, aoTocar: () -> Unit)
             Column(Modifier.weight(1f)) {
                 Text(despesa.descricao)
                 Text(
-                    "${estado.icone} $data",
+                    "${estado.icone} $data" + if (repete) "  🔁" else "",
                     style = MaterialTheme.typography.bodySmall,
                     color = if (estado == Situacao.ATRASADA) MaterialTheme.colorScheme.error
                     else MaterialTheme.colorScheme.onSurfaceVariant
@@ -237,6 +246,6 @@ private fun Resumo(titulo: String, centavos: Long, cor: Color, detalhe: String? 
         }
     }
 
-private fun nomeDoMes(mes: YearMonth): String =
+fun nomeDoMes(mes: YearMonth): String =
     mes.format(DateTimeFormatter.ofPattern("MMMM 'de' yyyy", Locale.forLanguageTag("pt-BR")))
         .replaceFirstChar { it.uppercase() }

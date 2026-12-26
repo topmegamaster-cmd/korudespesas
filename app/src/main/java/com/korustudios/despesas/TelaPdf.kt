@@ -1,5 +1,6 @@
 package com.korustudios.despesas
 
+import java.time.YearMonth
 import java.time.LocalDate
 import android.widget.Toast
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -40,9 +41,9 @@ import kotlinx.coroutines.delay
 const val PLACEHOLDER_ADMOB = "PLACEHOLDER_ADMOB"
 
 @Composable
-fun TelaPdf(aoVoltar: () -> Unit) {
+fun TelaPdf(mes: YearMonth, aoVoltar: () -> Unit) {
     val contexto = LocalContext.current
-    val despesas = remember { despesasDoMes(contexto) }
+    val despesas = remember { despesasDoMes(contexto, mes) }
     var mostrar by rememberSaveable { mutableStateOf(false) }
     var pedindoVideo by rememberSaveable { mutableStateOf("") }
     var liberados by remember {
@@ -54,7 +55,7 @@ fun TelaPdf(aoVoltar: () -> Unit) {
     ) { destino ->
         if (destino != null) {
             val ok = runCatching {
-                contexto.contentResolver.openOutputStream(destino)!!.use { escreverPdf(despesas, it) }
+                contexto.contentResolver.openOutputStream(destino)!!.use { escreverPdf(despesas, it, mes) }
             }.isSuccess
             Toast.makeText(contexto, if (ok) "PDF salvo!" else "Não foi possível salvar", Toast.LENGTH_SHORT).show()
         }
@@ -63,9 +64,9 @@ fun TelaPdf(aoVoltar: () -> Unit) {
     fun executar(acao: String) {
         val ok = runCatching {
             when (acao) {
-                "Salvar" -> salvarArquivo.launch(NOME_PDF)
-                "Imprimir" -> imprimirPdf(contexto, despesas)
-                else -> compartilharPdf(contexto, despesas)
+                "Salvar" -> salvarArquivo.launch("koru-despesas-$mes.pdf")
+                "Imprimir" -> imprimirPdf(contexto, despesas, mes)
+                else -> compartilharPdf(contexto, despesas, mes)
             }
         }.isSuccess
         if (!ok) Toast.makeText(contexto, "Não foi possível concluir", Toast.LENGTH_SHORT).show()
@@ -77,7 +78,7 @@ fun TelaPdf(aoVoltar: () -> Unit) {
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
         TextButton(onClick = aoVoltar, modifier = Modifier.align(Alignment.Start)) { Text("Voltar") }
-        Text("PDF do Mês", style = MaterialTheme.typography.titleLarge)
+        Text("PDF - ${nomeDoMes(mes)}", style = MaterialTheme.typography.titleLarge)
         Button(onClick = { mostrar = true }, modifier = Modifier.fillMaxWidth()) {
             Text("👁️ Ver PDF na tela - GRÁTIS")
         }
@@ -93,7 +94,7 @@ fun TelaPdf(aoVoltar: () -> Unit) {
                         )
                     }
                     HorizontalDivider()
-                    Text("Total do mês: ${reaisDe(despesas.sumOf { it.centavos })}", fontWeight = FontWeight.Bold)
+                    Text("Total: ${reaisDe(despesas.sumOf { it.centavos })}", fontWeight = FontWeight.Bold)
                     Text("✅ Paga  ⏳ Pendente  ⚠️ Atrasada", style = MaterialTheme.typography.bodySmall)
                     Text(RODAPE, style = MaterialTheme.typography.bodySmall)
                 }
