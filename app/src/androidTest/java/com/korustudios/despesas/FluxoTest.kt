@@ -189,4 +189,17 @@ class FluxoTest {
         android.util.Log.i("KORU", "ligados=${Anuncios.liberados} premiado=${Anuncios.premiado != null}")
         assertTrue("SDK de anúncios ligado", Anuncios.liberados)
     }
+
+    @Test fun rendaVaziaEditadaNoCartao() {
+        excluirDados(app.activity)
+        app.activityRule.scenario.recreate()
+        assertTrue(existe("Toque para informar"))
+        toca("Toque para informar")
+        app.onNode(hasSetTextAction()).performTextInput("2500")
+        toca("Salvar")
+        app.waitForIdle()
+        org.junit.Assert.assertEquals(250_000L, rendaMensal(app.activity))
+        assertTrue(existe("Toque para alterar"))
+        excluirDados(app.activity)
+    }
 }
