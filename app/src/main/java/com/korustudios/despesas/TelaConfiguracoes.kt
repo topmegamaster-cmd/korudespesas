@@ -1,5 +1,6 @@
 package com.korustudios.despesas
 
+import android.app.Activity
 import android.widget.Toast
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -28,8 +29,9 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 
 private const val PRIVACIDADE =
-    "Suas despesas e sua renda ficam gravadas neste aparelho. Esta versão do app não as envia " +
-        "para a Koru Studios. Se o backup do Android estiver ativado, elas podem ser incluídas nele. " +
+    "Suas despesas e sua renda ficam gravadas neste aparelho. O app não as envia " +
+        "para a Koru Studios. Os anúncios são do Google AdMob, que pode coletar o identificador " +
+        "de publicidade e dados do aparelho. Se o backup do Android estiver ativado, elas podem ser incluídas nele. " +
         "O PDF só sai do app quando você salva, imprime ou compartilha. " +
         "A foto da conta é lida no aparelho e apagada em seguida. O leitor de texto do Google " +
         "(ML Kit) pode enviar ao Google dados técnicos de uso."
@@ -77,6 +79,13 @@ fun TelaConfiguracoes(aoVoltar: () -> Unit) {
         }
         OutlinedButton(onClick = { janela = "privacidade" }, modifier = Modifier.fillMaxWidth()) {
             Text("Privacidade")
+        }
+        val tela = contexto as? Activity
+        if (tela != null && Anuncios.precisaDeOpcoesDePrivacidade(tela)) {
+            OutlinedButton(
+                onClick = { Anuncios.abrirOpcoesDePrivacidade(tela) },
+                modifier = Modifier.fillMaxWidth()
+            ) { Text("Privacidade dos anúncios") }
         }
         OutlinedButton(onClick = { janela = "excluir" }, modifier = Modifier.fillMaxWidth()) {
             Text("Excluir meus dados", color = MaterialTheme.colorScheme.error)

@@ -18,6 +18,7 @@ class MainActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
         setContent { KoruTema { App() } }
+        Anuncios.iniciar(this)
     }
 }
 

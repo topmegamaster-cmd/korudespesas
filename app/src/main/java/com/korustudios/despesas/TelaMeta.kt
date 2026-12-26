@@ -1,5 +1,6 @@
 package com.korustudios.despesas
 
+import android.app.Activity
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
@@ -41,7 +42,6 @@ fun TelaMeta(aoVoltar: () -> Unit) {
     var mensal by rememberSaveable { mutableLongStateOf(0L) }
     var meta by rememberSaveable { mutableStateOf("") }
     var mostrar by rememberSaveable { mutableStateOf(false) }
-    var pedindoVideo by rememberSaveable { mutableStateOf(false) }
     var liberado by remember { mutableStateOf(liberadoHoje(contexto, "Meta")) }
     val completo = mensal > 0 && meta.isNotEmpty()
 
@@ -73,7 +73,14 @@ fun TelaMeta(aoVoltar: () -> Unit) {
             modifier = Modifier.fillMaxWidth().height(56.dp),
             onClick = {
                 liberado = liberadoHoje(contexto, "Meta")
-                if (liberado) mostrar = true else pedindoVideo = true
+                if (liberado) mostrar = true
+                else (contexto as? Activity)?.let { tela ->
+                    Anuncios.mostrarPremiado(tela) {
+                        liberarHoje(contexto, "Meta")
+                        liberado = true
+                        mostrar = true
+                    }
+                }
             }
         ) { Text(if (liberado) "✅ Ver minha projeção - Liberado hoje" else "📊 Ver minha projeção - 1 vídeo") }
         if (!completo) Text("Escolha o valor e a meta", style = MaterialTheme.typography.bodySmall)
@@ -90,17 +97,5 @@ fun TelaMeta(aoVoltar: () -> Unit) {
                 }
             }
         }
-    }
-
-    if (pedindoVideo) {
-        VideoSimulado(
-            aoLiberar = {
-                liberarHoje(contexto, "Meta")
-                liberado = true
-                mostrar = true
-                pedindoVideo = false
-            },
-            aoCancelar = { pedindoVideo = false }
-        )
     }
 }

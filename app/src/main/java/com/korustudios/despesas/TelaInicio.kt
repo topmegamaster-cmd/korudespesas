@@ -157,7 +157,9 @@ fun TelaInicio(aoCriarDespesa: () -> Unit, aoAbrirConfiguracoes: () -> Unit, aoA
             onClick = aoCriarDespesa,
             modifier = Modifier.fillMaxWidth().height(56.dp)
         ) { Text("➕ Nova Despesa", style = MaterialTheme.typography.titleMedium) }
+        // Espaço para ninguém tocar no anúncio sem querer.
         Spacer(Modifier.height(16.dp))
+        Banner()
     }
 
     escolhida?.let { despesa ->

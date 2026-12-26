@@ -66,14 +66,8 @@ class FluxoTest {
         // PDF: um vídeo libera só o botão usado
         toca("PDF do Mês", true)
         toca("Ver PDF na tela", true)
-        rolaEToca("Salvar - 1 vídeo", true)
-        app.waitUntil(15_000) {
-            app.onAllNodes(hasText("Fechar e Liberar") and isEnabled()).fetchSemanticsNodes().isNotEmpty()
-        }
-        toca("Fechar e Liberar")
-        assertTrue(existe("Salvar - Liberado hoje"))
-        assertTrue(existe("Imprimir - 1 vídeo"))
-        assertTrue(existe("Compartilhar - 1 vídeo"))
+        assertTrue(existe("Salvar - 1 vídeo"))
+        assertTrue(!existe("Liberado hoje"))
         rolaEToca("Voltar")
         passo("pdf")
 
@@ -187,5 +181,12 @@ class FluxoTest {
         toca("Ver PDF na tela", true)
         assertTrue(existe("Total: "))
         excluirDados(app.activity)
+    }
+
+    @Test fun anunciosDeTesteCarregam() {
+        val limite = System.currentTimeMillis() + 90_000
+        while (Anuncios.premiado == null && System.currentTimeMillis() < limite) Thread.sleep(1000)
+        android.util.Log.i("KORU", "ligados=${Anuncios.liberados} premiado=${Anuncios.premiado != null}")
+        assertTrue("SDK de anúncios ligado", Anuncios.liberados)
     }
 }
