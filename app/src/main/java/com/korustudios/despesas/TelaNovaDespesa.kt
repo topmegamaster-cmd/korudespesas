@@ -61,6 +61,9 @@ fun TelaNovaDespesa(editar: Int = -1, aoVoltar: () -> Unit) {
     var pagamento by rememberSaveable { mutableStateOf(original?.pagamento ?: "") }
     var vencimento by rememberSaveable { mutableStateOf(original?.vencimento?.toString() ?: "") }
     var jaPaguei by rememberSaveable { mutableStateOf(original?.pagaEm != null) }
+    var repete by rememberSaveable {
+        mutableStateOf(original != null && original.serie in seriesAtivas(contexto))
+    }
     var lendo by remember { mutableStateOf(false) }
     var salvo by remember { mutableStateOf(false) }
     var abrirCalendario by rememberSaveable { mutableStateOf(false) }
@@ -158,6 +161,12 @@ fun TelaNovaDespesa(editar: Int = -1, aoVoltar: () -> Unit) {
             label = { Text(if (jaPaguei) "✅ Já paguei" else "Já paguei") },
             modifier = Modifier.align(Alignment.Start)
         )
+        FilterChip(
+            selected = repete,
+            onClick = { repete = !repete },
+            label = { Text(if (repete) "🔁 Repete todo mês ✓" else "🔁 Repete todo mês") },
+            modifier = Modifier.align(Alignment.Start)
+        )
         Button(
             enabled = !salvo,
             modifier = Modifier.fillMaxWidth().height(56.dp),
@@ -182,8 +191,7 @@ fun TelaNovaDespesa(editar: Int = -1, aoVoltar: () -> Unit) {
                         dataDeVencimento(vencimento, hoje), original?.criada ?: hoje,
                         if (jaPaguei) original?.pagaEm ?: hoje else null
                     )
-                    if (original == null) salvarDespesa(contexto, nova)
-                    else atualizarDespesa(contexto, editar, nova)
+                    salvarDespesa(contexto, nova, repete, if (original == null) -1 else editar)
                     Toast.makeText(
                         contexto,
                         if (original == null) "Despesa salva!" else "Despesa atualizada!",

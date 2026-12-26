@@ -1,5 +1,6 @@
 package com.korustudios.despesas
 
+import java.time.YearMonth
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
@@ -29,7 +30,7 @@ fun App() {
                 TelaInicio(
                     aoCriarDespesa = { nav.navigate("NovaDespesa") { launchSingleTop = true } },
                     aoAbrirConfiguracoes = { nav.navigate("Configuracoes") { launchSingleTop = true } },
-                    aoAbrirPdf = { nav.navigate("PdfDoMes") { launchSingleTop = true } },
+                    aoAbrirPdf = { nav.navigate("PdfDoMes/$it") { launchSingleTop = true } },
                     aoAbrirMeta = { nav.navigate("Meta") { launchSingleTop = true } },
                     aoEditar = { nav.navigate("Editar/$it") { launchSingleTop = true } }
                 )
@@ -39,7 +40,10 @@ fun App() {
                 val posicao = entrada.arguments?.getString("posicao")?.toIntOrNull() ?: -1
                 TelaNovaDespesa(editar = posicao) { nav.popBackStack("Inicio", false) }
             }
-            composable("PdfDoMes") { TelaPdf { nav.popBackStack("Inicio", false) } }
+            composable("PdfDoMes/{mes}") { entrada ->
+                val mes = entrada.arguments?.getString("mes")?.let { YearMonth.parse(it) } ?: YearMonth.now()
+                TelaPdf(mes) { nav.popBackStack("Inicio", false) }
+            }
             composable("Meta") { TelaMeta { nav.popBackStack("Inicio", false) } }
             composable("Configuracoes") { TelaConfiguracoes { nav.popBackStack("Inicio", false) } }
         }
