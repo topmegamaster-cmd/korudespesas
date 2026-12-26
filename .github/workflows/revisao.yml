@@ -25,5 +25,5 @@ jobs:
           target: google_apis
           profile: pixel_5
           script: |
-            gradle connectedDebugAndroidTest || (adb logcat -d | grep -E "KORU|TestRunner|FATAL" | tail -80; exit 1)
+            gradle connectedDebugAndroidTest || (adb logcat -d | grep -E -A2 "KORU|AndroidRuntime|FATAL|libc|DEBUG   :|started:" | tail -150; exit 1)
             adb logcat -d | grep -E "KORU|FATAL" | tail -20 || true
